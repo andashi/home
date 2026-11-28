@@ -1,5 +1,7 @@
 package de.mm20.launcher2.config
 
+import de.mm20.launcher2.glass.GlassLook
+
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -351,7 +353,7 @@ internal object NavigationBarIconsSerializer : FieldEnumSerializer<SystemBarIcon
  * and one of the launcher's built-in colour schemes by slug. The system
  * palette is the default for both: a zone's colour comes from the system
  * overlay, and the launcher follows it unless a file asks otherwise. The
- * file names a built-in scheme; it never defines a palette.
+ * optional [palette] replaces individual roles of the selected base scheme.
  */
 @Serializable
 data class ThemeConfig(
@@ -365,6 +367,7 @@ data class ThemeConfig(
      * the boolean `uiCompatModeColors`, a name for something it does not do.
      */
     val colorSource: ThemeColorSource? = null,
+    val palette: ThemePaletteConfig? = null,
 )
 
 @Serializable(with = ThemeModeSerializer::class)
@@ -422,6 +425,11 @@ data class GlassConfig(
      * the wallpaper either way.
      */
     val scheme: GlassScheme? = null,
+    val specular: Float? = null,
+    val specularHeight: Float? = null,
+    val chipTintBoost: Float? = null,
+    val lensBand: Float? = null,
+    val lensStrength: Float? = null,
 )
 
 @Serializable(with = GlassSchemeSerializer::class)
@@ -529,6 +537,11 @@ object GlassDefaults {
      */
     const val Tint = 0.22f
     const val Radius = 28f
+    const val Specular = GlassLook.SpecularAlpha
+    const val SpecularHeight = GlassLook.SpecularHeightFraction
+    const val ChipTintBoost = GlassLook.ChipTintBoost
+    const val LensBand = GlassLook.LensBandDp
+    const val LensStrength = GlassLook.LensStrengthDp
 
     /**
      * `appearance.glass.floor`: the opaque ground a surface paints before its

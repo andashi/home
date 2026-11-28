@@ -23,6 +23,15 @@ The config keys, their defaults and bounds are specified in ADR 0002, section
 "Glass". The "Themes" section's `.kvtheme` transport is unaffected; the glass
 parameters live in `launcher.json` as it says.
 
+## Revision 2026-11-28 — Configurable glass optics
+
+The opt-in keys in ADR 0002 control specular alpha and height, extra app-icon
+chip tint, and the width and strength of the edge lens. Omitted keys keep
+their active values. The defaults preserve the rendered look described below.
+A zero lens band or strength draws the undistorted backdrop. A custom theme
+palette can override the two schemes used for glass tint, ground, and
+content colors.
+
 ## As built (2026-09-23, #73–#77, #82)
 
 What the epic shipped, in the order it is drawn:

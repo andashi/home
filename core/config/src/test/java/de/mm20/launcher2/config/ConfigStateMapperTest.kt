@@ -38,6 +38,11 @@ class ConfigStateMapperTest {
             glassContrast = GlassContrast.High,
             glassWallpaperBlur = false,
             glassSearchWallpaperBlur = false,
+            glassSpecular = 0.3f,
+            glassSpecularHeight = 0.4f,
+            glassChipTintBoost = 0.1f,
+            glassLensBand = 12f,
+            glassLensStrength = 4f,
             searchBarPosition = SearchBarPosition.Bottom,
             favorites = listOf(
                 Favorite("com.example.app", Profile.Personal),
@@ -64,7 +69,11 @@ class ConfigStateMapperTest {
             config.icons,
         )
         assertEquals(
-            GlassConfig(16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false, scheme = GlassScheme.Wallpaper),
+            GlassConfig(
+                16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false,
+                scheme = GlassScheme.Wallpaper, specular = 0.3f, specularHeight = 0.4f, chipTintBoost = 0.1f,
+                lensBand = 12f, lensStrength = 4f,
+            ),
             config.appearance?.glass,
         )
         assertEquals(false, config.home?.grid?.labels)
@@ -97,6 +106,8 @@ class ConfigStateMapperTest {
             GlassConfig(
                 GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor,
                 GlassDefaults.Contrast, GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur, GlassDefaults.Scheme,
+                GlassDefaults.Specular, GlassDefaults.SpecularHeight, GlassDefaults.ChipTintBoost,
+                GlassDefaults.LensBand, GlassDefaults.LensStrength,
             ),
             config.appearance?.glass,
         )

@@ -22,6 +22,11 @@ data class GlassInputs(
      */
     val floor: Float,
     val contrast: Contrast,
+    val specular: Float = GlassLook.SpecularAlpha,
+    val specularHeight: Float = GlassLook.SpecularHeightFraction,
+    val chipTintBoost: Float = GlassLook.ChipTintBoost,
+    val lensBandDp: Float = GlassLook.LensBandDp,
+    val lensStrengthDp: Float = GlassLook.LensStrengthDp,
 )
 
 /** What a surface draws with: [GlassInputs] with the contrast scale applied. */
@@ -33,6 +38,11 @@ data class ResolvedGlass(
     val floor: Float,
     /** Alpha of the black scrim behind text and glyphs; 0 means none. */
     val scrimAlpha: Float,
+    val specular: Float = GlassLook.SpecularAlpha,
+    val specularHeight: Float = GlassLook.SpecularHeightFraction,
+    val chipTintBoost: Float = GlassLook.ChipTintBoost,
+    val lensBandDp: Float = GlassLook.LensBandDp,
+    val lensStrengthDp: Float = GlassLook.LensStrengthDp,
 )
 
 /**
@@ -60,6 +70,11 @@ object GlassStyle {
             // give back exactly the defect it exists to remove.
             floor = inputs.floor.coerceIn(0f, 1f),
             scrimAlpha = scale.scrim,
+            specular = inputs.specular,
+            specularHeight = inputs.specularHeight,
+            chipTintBoost = inputs.chipTintBoost,
+            lensBandDp = inputs.lensBandDp,
+            lensStrengthDp = inputs.lensStrengthDp,
         )
     }
 }

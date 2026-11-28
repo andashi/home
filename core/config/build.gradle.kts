@@ -31,6 +31,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:glass"))
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.serialization.json)
 

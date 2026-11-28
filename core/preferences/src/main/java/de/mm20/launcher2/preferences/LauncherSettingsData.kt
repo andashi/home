@@ -2,6 +2,7 @@ package de.mm20.launcher2.preferences
 
 import de.mm20.launcher2.config.GlassContrast
 import de.mm20.launcher2.config.GlassScheme
+import de.mm20.launcher2.config.ThemePaletteConfig
 import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.serialization.UUIDSerializer
@@ -31,10 +32,16 @@ data class LauncherSettingsData internal constructor(
     val glassSearchWallpaperBlur: Boolean = GlassDefaults.SearchWallpaperBlur,
     /** `appearance.glass.scheme`. */
     val glassScheme: GlassScheme = GlassDefaults.Scheme,
+    val glassSpecular: Float = GlassDefaults.Specular,
+    val glassSpecularHeight: Float = GlassDefaults.SpecularHeight,
+    val glassChipTintBoost: Float = GlassDefaults.ChipTintBoost,
+    val glassLensBand: Float = GlassDefaults.LensBand,
+    val glassLensStrength: Float = GlassDefaults.LensStrength,
     @Serializable(with = UUIDSerializer::class)
     val uiTypographyId: UUID = UUID(0L, 0L),
 
     val uiCompatModeColors: Boolean = false,
+    val uiThemePalette: ThemePaletteConfig? = null,
     val uiOrientation: ScreenOrientation = ScreenOrientation.Auto,
 
     val wallpaperDim: Boolean = false,

@@ -7,6 +7,15 @@
   "glassTint": 0.12,
   "glassRadius": 28.0,
   "glassFloor": 0.8,
+  "uiThemePalette": {
+    "light": { "primary": "#412620", "onPrimary": null, "primaryContainer": null, "onPrimaryContainer": null, "secondary": null, "onSecondary": null, "secondaryContainer": null, "onSecondaryContainer": null, "tertiary": null, "onTertiary": null, "tertiaryContainer": null, "onTertiaryContainer": null, "error": null, "onError": null, "errorContainer": null, "onErrorContainer": null, "surface": null, "onSurface": null, "onSurfaceVariant": null, "outline": null, "outlineVariant": null, "surfaceContainerLowest": null, "surfaceContainerLow": null, "surfaceContainer": null, "surfaceContainerHigh": null, "surfaceContainerHighest": null, "surfaceDim": null, "surfaceBright": null, "inverseOnSurface": null, "inverseSurface": null, "inversePrimary": null, "surfaceTint": null, "background": null, "onBackground": null, "scrim": null, "surfaceVariant": null },
+    "dark": { "primary": null, "onPrimary": null, "primaryContainer": null, "onPrimaryContainer": null, "secondary": null, "onSecondary": null, "secondaryContainer": null, "onSecondaryContainer": null, "tertiary": null, "onTertiary": null, "tertiaryContainer": null, "onTertiaryContainer": null, "error": null, "onError": null, "errorContainer": null, "onErrorContainer": null, "surface": "#21191F", "onSurface": null, "onSurfaceVariant": null, "outline": null, "outlineVariant": null, "surfaceContainerLowest": null, "surfaceContainerLow": null, "surfaceContainer": null, "surfaceContainerHigh": null, "surfaceContainerHighest": null, "surfaceDim": null, "surfaceBright": null, "inverseOnSurface": null, "inverseSurface": null, "inversePrimary": null, "surfaceTint": null, "background": null, "onBackground": null, "scrim": null, "surfaceVariant": null }
+  },
+  "glassSpecular": 0.3,
+  "glassSpecularHeight": 0.4,
+  "glassChipTintBoost": 0.1,
+  "glassLensBand": 12.0,
+  "glassLensStrength": 4.0,
   "glassContrast": "medium",
   "glassWallpaperBlur": true,
   "glassSearchWallpaperBlur": true,

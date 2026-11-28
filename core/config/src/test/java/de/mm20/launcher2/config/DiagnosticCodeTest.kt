@@ -42,6 +42,7 @@ class DiagnosticCodeTest {
             "invalid-grid-widget" to Severity.Error,
             "invalid-icons" to Severity.Error,
             "invalid-package-name" to Severity.Error,
+            "invalid-palette" to Severity.Error,
             "invalid-schema-version" to Severity.Error,
             "invalid-search" to Severity.Error,
             "invalid-search-action" to Severity.Error,

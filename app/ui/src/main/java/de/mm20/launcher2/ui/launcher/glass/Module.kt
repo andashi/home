@@ -16,7 +16,14 @@ val glassModule = module {
         GlassBackdropController(
             source = get(),
             glass = get<UiSettings>().glass.map {
-                GlassInputs(it.blur, it.tint, it.radius, it.floor, it.contrast.toGlass())
+                GlassInputs(
+                    it.blur, it.tint, it.radius, it.floor, it.contrast.toGlass(),
+                    specular = it.specular,
+                    specularHeight = it.specularHeight,
+                    chipTintBoost = it.chipTintBoost,
+                    lensBandDp = it.lensBand,
+                    lensStrengthDp = it.lensStrength,
+                )
             },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             wallpaperBlur = get<UiSettings>().glass.map { it.wallpaperBlur },

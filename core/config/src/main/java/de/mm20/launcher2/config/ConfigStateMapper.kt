@@ -73,6 +73,11 @@ fun ConfigState.toLauncherConfig(): LauncherConfig {
                 wallpaperBlur = glassWallpaperBlur,
                 searchWallpaperBlur = glassSearchWallpaperBlur,
                 scheme = glassScheme,
+                specular = glassSpecular,
+                specularHeight = glassSpecularHeight,
+                chipTintBoost = glassChipTintBoost,
+                lensBand = glassLensBand,
+                lensStrength = glassLensStrength,
             ),
             // Only while a managed wallpaper is in effect; a generated config
             // without the key must compare equal to the read-back.
@@ -80,7 +85,7 @@ fun ConfigState.toLauncherConfig(): LauncherConfig {
             // Complete, except a colour scheme a person made, which has no slug.
             theme = ThemeConfig(
                 mode = themeMode, colors = themeColors, shapes = themeShapes, typography = themeTypography,
-                colorSource = themeColorSource,
+                colorSource = themeColorSource, palette = themePalette,
             ),
             // Complete, like glass (#3 slice 1).
             systemBars = SystemBarsConfig(

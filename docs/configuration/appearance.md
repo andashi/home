@@ -36,6 +36,11 @@ device has.
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
 | `appearance.glass.scheme` | Which of the launcher's two colour schemes glass is painted in, ground and text together. `wallpaper` picks by the wallpaper's brightness; `light` and `dark` pin a look. Text with no glass under it (app labels, transparent widgets) keeps following the wallpaper | enum `wallpaper` / `light` / `dark` | `wallpaper` |
 | `appearance.glass.searchWallpaperBlur` | While search is open, the background behind it is the blurred wallpaper, whatever `wallpaperBlur` says | boolean | `true` |
+| `appearance.glass.specular` | White alpha at the top edge. Set 0 to turn off the highlight | 0..1 | 0.18 |
+| `appearance.glass.specularHeight` | Maximum fraction of the surface height covered by the highlight, capped at 24 dp | 0..1 | 0.25 |
+| `appearance.glass.chipTintBoost` | Extra tint alpha on app icon chips | 0..1 | 0.08 |
+| `appearance.glass.lensBand` | Width of the refracting band in dp | 0..64 | 18 |
+| `appearance.glass.lensStrength` | Maximum edge displacement in dp | 0..64 | 10 |
 
 A value out of range is an `invalid-glass` error and the file is not applied.
 The blurred backdrop needs a wallpaper the launcher manages (below); with a
@@ -113,8 +118,9 @@ shows the wallpaper behind search as the home screen does.
 | <img alt="full dock bottom, phone" src="img/full-dock-bottom-phone.jpg" width="220"> | <img alt="tint 0.4, phone" src="img/tint-0-4-phone.jpg" width="220"> | <img alt="radius 8, phone" src="img/radius-8-phone.jpg" width="220"> |
 
 The tint uses the zone's Material You surface color, derived from the
-wallpaper or the theme. The lens (how far the edge bends the backdrop) and the
-rim have no key: there is one look.
+wallpaper or the theme. Use `lensBand` to set the width of the refracting edge
+and `lensStrength` to set how far it bends the backdrop. The rim uses the
+built-in glass appearance.
 
 ## Wallpaper
 
@@ -196,8 +202,73 @@ Each zone's palette comes from the system (its Monet seed), and the launcher
 carries it while `colorSource` is `system`, the default. With `wallpaper` the
 launcher extracts its own palette from the wallpaper and no longer follows the
 zone's colour, so leave `colorSource` out, or set it to `system`, where the
-zone's colour should hold. A file picks one of the built-in schemes and the
-source of the palette; it cannot define a palette.
+zone's colour should hold.
+
+Use `appearance.theme.palette` to override individual Material colors in the
+selected base scheme. Each entry is an opaque sRGB color written as
+`#RRGGBB`. `appearance.theme.palette.light` and
+`appearance.theme.palette.dark` are independent, so a switch in theme mode
+also switches the overrides. The launcher applies the same two palettes to
+glass when `appearance.glass.scheme` picks a variant. Omitted roles inherit
+from the base scheme. A supplied palette replaces the full set of overrides.
+`"palette": {}` clears the overrides, while omitting `palette` leaves an
+applied override in place.
+
+<!-- config -->
+```json
+{
+  "schemaVersion": 2,
+  "appearance": {
+    "theme": {
+      "colors": "system",
+      "palette": {
+        "light": { "primary": "#713B57", "surface": "#FFF7FA", "onSurface": "#241721" },
+        "dark": { "primary": "#EFB3D2", "surface": "#21191F", "onSurface": "#F9EAF2" }
+      }
+    }
+  }
+}
+```
+
+The following roles are available under both variants:
+
+- `appearance.theme.palette.<variant>.primary`
+- `appearance.theme.palette.<variant>.onPrimary`
+- `appearance.theme.palette.<variant>.primaryContainer`
+- `appearance.theme.palette.<variant>.onPrimaryContainer`
+- `appearance.theme.palette.<variant>.secondary`
+- `appearance.theme.palette.<variant>.onSecondary`
+- `appearance.theme.palette.<variant>.secondaryContainer`
+- `appearance.theme.palette.<variant>.onSecondaryContainer`
+- `appearance.theme.palette.<variant>.tertiary`
+- `appearance.theme.palette.<variant>.onTertiary`
+- `appearance.theme.palette.<variant>.tertiaryContainer`
+- `appearance.theme.palette.<variant>.onTertiaryContainer`
+- `appearance.theme.palette.<variant>.error`
+- `appearance.theme.palette.<variant>.onError`
+- `appearance.theme.palette.<variant>.errorContainer`
+- `appearance.theme.palette.<variant>.onErrorContainer`
+- `appearance.theme.palette.<variant>.surface`
+- `appearance.theme.palette.<variant>.onSurface`
+- `appearance.theme.palette.<variant>.onSurfaceVariant`
+- `appearance.theme.palette.<variant>.outline`
+- `appearance.theme.palette.<variant>.outlineVariant`
+- `appearance.theme.palette.<variant>.surfaceContainerLowest`
+- `appearance.theme.palette.<variant>.surfaceContainerLow`
+- `appearance.theme.palette.<variant>.surfaceContainer`
+- `appearance.theme.palette.<variant>.surfaceContainerHigh`
+- `appearance.theme.palette.<variant>.surfaceContainerHighest`
+- `appearance.theme.palette.<variant>.surfaceDim`
+- `appearance.theme.palette.<variant>.surfaceBright`
+- `appearance.theme.palette.<variant>.inverseOnSurface`
+- `appearance.theme.palette.<variant>.inverseSurface`
+- `appearance.theme.palette.<variant>.inversePrimary`
+- `appearance.theme.palette.<variant>.surfaceTint`
+- `appearance.theme.palette.<variant>.background`
+- `appearance.theme.palette.<variant>.onBackground`
+- `appearance.theme.palette.<variant>.scrim`
+- `appearance.theme.palette.<variant>.surfaceVariant`
+
 
 On the home screen the glass is the dominant visual element by design
 ([ADR 0004](../architecture/adr/0004-liquid-glass-design.md)): a surface is
