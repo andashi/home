@@ -140,7 +140,12 @@ class SearchScreenshotTest {
                             // geometry for this window, one column or two panes.
                         BoxWithConstraints(Modifier.padding(top = 8.dp)) {
                             val layout = SearchLayout.from(
-                                HomeGridGeometry.derive(formFactor, 4, maxWidth.value, maxHeight.value)
+                                HomeGridGeometry.derive(formFactor, 4, maxWidth.value, maxHeight.value),
+                                // The fixture puts contacts in the second
+                                // pane below, so the fold's inner display
+                                // keeps both panes and the golden keeps
+                                // showing the seam.
+                                otherResults = true,
                             )
                             ProvideSearchGrid(layout) {
                             SearchPanes(

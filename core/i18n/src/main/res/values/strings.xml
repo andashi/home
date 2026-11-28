@@ -382,6 +382,8 @@
     <string name="favorites">Favorites</string>
     <string name="favorites_empty">Pinned and frequently used items will appear here</string>
     <string name="favorites_empty_tag">There are no items with this tag</string>
+    <!-- Shown in place of results when a query matched nothing on the device. -->
+    <string name="search_no_results">Nothing on this device matches “%1$s”</string>
     <string name="frequently_used_show_in_favorites">Show in favorites</string>
     <string name="frequently_used_rows">Number of rows</string>
     <string name="favorites_skip_rows">Skip rows</string>

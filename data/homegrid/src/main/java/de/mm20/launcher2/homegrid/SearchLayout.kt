@@ -28,9 +28,23 @@ sealed interface SearchLayout {
     }
 
     companion object {
-        fun from(geometry: GridGeometry): SearchLayout {
+        /**
+         * [otherResults] is whether anything but apps has something to put in
+         * the second pane - a shortcut, a contact, a permission banner, the
+         * filter panel.
+         *
+         * Without it the inner display split in two whatever was found, and
+         * the pane that holds shortcuts and contacts is empty for most
+         * queries: measured on a Pixel 10 Pro Fold, apps began at x = 438 dp
+         * with the left 44 % of an 852 dp screen blank, four columns wide on
+         * a display that fits eight - the same four the cover shows at half
+         * the width. So with nothing for the second pane there is no seam to
+         * respect and the apps take the window, at the same cell pitch: the
+         * row wraps at eight instead of four, and no icon changes size.
+         */
+        fun from(geometry: GridGeometry, otherResults: Boolean): SearchLayout {
             val fold = geometry.spec.foldColumn
-            if (fold == null || geometry.isCover) return Single(geometry.visibleColumns)
+            if (fold == null || geometry.isCover || !otherResults) return Single(geometry.visibleColumns)
             // Each half is exactly the home grid's cells on that side of the
             // fold line; the gap between the halves straddles the seam.
             val half = geometry.cellDp * fold + geometry.gapDp * (fold - 1)
