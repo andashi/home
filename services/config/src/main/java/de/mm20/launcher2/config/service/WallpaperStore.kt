@@ -89,11 +89,12 @@ data class WallpaperIds(val system: Int, val lock: Int)
  * at every process start. It could not correct itself either: the call that
  * fails is the same call that would say to stop.
  *
- * [Unknown] is not a synonym for [NotRendered], and the two callers answer it
- * differently on purpose. After an apply it reports the wallpaper as pending,
- * because the crop may or may not have finished and saying so costs nothing.
- * In [WallpaperStore.ensureRendered] it writes nothing: a question nobody
- * could answer must never be what drives a privileged operation.
+ * [Unknown] is not a synonym for [NotRendered], and both callers treat it as
+ * no answer. After an apply it reports nothing: on this launcher's platform
+ * the system's file is closed to it (Android 14+, READ_WALLPAPER_INTERNAL),
+ * so every check is Unknown, and a diagnostic there came with every set. In
+ * [WallpaperStore.ensureRendered] it writes nothing: a question nobody could
+ * answer must never be what drives a privileged operation.
  */
 enum class RenderState {
     /** The system holds a drawable file for this target. */
