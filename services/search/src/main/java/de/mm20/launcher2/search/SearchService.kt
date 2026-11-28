@@ -9,6 +9,8 @@ import de.mm20.launcher2.searchactions.SearchActionService
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
@@ -47,15 +49,32 @@ internal class SearchServiceImpl(
         initialResults: SearchResults?,
     ): Flow<SearchResults> = flow {
         supervisorScope {
+            // How many of this search's categories have not answered yet. The
+            // first emission is the previous query's results (initialResults),
+            // shown while the new ones come in, so "empty" means nothing until
+            // every category has answered for THIS query (#269).
+            val remaining = AtomicInteger(listOf(filters.apps, filters.shortcuts, filters.contacts).count { it })
             val results = MutableStateFlow(
                 initialResults?.let {
                     it.copy(
                         apps = if (filters.apps) it.apps else null,
                         shortcuts = if (filters.shortcuts) it.shortcuts else null,
                         contacts = if (filters.contacts) it.contacts else null,
+                        complete = remaining.get() == 0,
                     )
                 }
-                    ?: SearchResults())
+                    ?: SearchResults(complete = remaining.get() == 0))
+
+            // Count a category's first answer, then publish. `complete` is
+            // read inside the update, after the decrement, so two categories
+            // answering at once cannot leave a stale false behind.
+            fun answered(first: AtomicBoolean, apply: (SearchResults) -> SearchResults) {
+                if (first.compareAndSet(false, true)) remaining.decrementAndGet()
+                results.update { apply(it).copy(complete = remaining.get() == 0) }
+            }
+            val appsAnswered = AtomicBoolean(false)
+            val shortcutsAnswered = AtomicBoolean(false)
+            val contactsAnswered = AtomicBoolean(false)
 
             val customAttrResults = customAttributesRepository.search(query)
                 .map { items ->
@@ -96,9 +115,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(apps = r)
-                            }
+                            answered(appsAnswered) { it.copy(apps = r) }
                         }
                 }
             }
@@ -111,9 +128,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(shortcuts = r)
-                            }
+                            answered(shortcutsAnswered) { it.copy(shortcuts = r) }
                         }
                 }
             }
@@ -126,9 +141,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(contacts = r)
-                            }
+                            answered(contactsAnswered) { it.copy(contacts = r) }
                         }
                 }
             }
@@ -186,6 +199,12 @@ data class SearchResults(
     val shortcuts: List<AppShortcut>? = null,
     val contacts: List<Contact>? = null,
     val searchActions: List<SearchAction>? = null,
+    /**
+     * Every category this search covers has answered for its own query at
+     * least once. Until then the lists may still be the previous query's, so
+     * an empty list is not yet "nothing found".
+     */
+    val complete: Boolean = false,
 )
 
 data class AllAppsResults(

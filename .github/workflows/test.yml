@@ -75,6 +75,7 @@ jobs:
           :core:glass:test
           :services:icons:testDebugUnitTest
           :services:config:testDebugUnitTest
+          :services:search:testDebugUnitTest
           :data:database:testDebugUnitTest
           :data:searchable:testDebugUnitTest
           :data:customattrs:testDebugUnitTest

@@ -170,7 +170,9 @@ class SearchVM : ViewModel(), KoinComponent {
         if (query.isEmpty() && searchQuery.value.isNotEmpty()) {
             filters.value = defaultFilters.value
         }
-        if (searchQuery.value != query) answeredQuery.value = null
+        // A changed query, or the same one searched again under new filters:
+        // the lists answer neither until this search says so.
+        if (searchQuery.value != query || forceRestart) answeredQuery.value = null
         searchQuery.value = query
         isSearchEmpty.value = query.isEmpty()
 
@@ -254,7 +256,6 @@ class SearchVM : ViewModel(), KoinComponent {
                     .combine(hiddenItemKeys) { results, hiddenKeys -> results to hiddenKeys }
                     .collectLatest { (results, hiddenKeys) ->
                         previousResults = results
-                        answeredQuery.value = query
 
                         hiddenResults.clear()
                         workAppResults.clear()
@@ -291,6 +292,10 @@ class SearchVM : ViewModel(), KoinComponent {
                         } else {
                             bestMatch.value = null
                         }
+
+                        // Last, after the lists: they answer this query only
+                        // once every category has answered it (#269).
+                        if (results.complete) answeredQuery.value = query
                     }
             }
         }
