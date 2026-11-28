@@ -208,7 +208,7 @@ fun GlassSurface(
         else -> style.radiusDp.dp
     }
     val info = GlassSurfaceInfo(
-        tintAlpha, style.radiusDp, style.scrimAlpha, pill, lens = true, rim = true, openEdges = openEdges,
+        tintAlpha, style.radiusDp, style.scrimAlpha, pill, lens = true, rim = false, openEdges = openEdges,
         lensRadiusDp = lensCorner?.value, layers = layers,
     )
     Box(
@@ -244,28 +244,19 @@ fun GlassSurface(
                     size = Size(size.width, height),
                 )
             }
-            // The rim: light from the top-left, a weaker reflection at the
-            // bottom-right, faint along the sides (#82); not along a seam.
-            // A closed card or pill keeps Modifier.border (#82); a segment
-            // strokes around its seams (#91), a squircle chip is stroked (#122).
-            .then(
-                when (glassRimKind(outline, openEdges)) {
-                    GlassRimKind.Border -> Modifier.glassRim(outline)
-                    // Built once per size: a generic outline is a new Path
-                    // per call, and a new Path per frame is a new mask.
-                    // Remembered, so a segment's freshly built edge set does
-                    // not throw the cache away on every recomposition.
-                    GlassRimKind.Stroke -> remember(outline, openEdges) {
-                        Modifier.drawWithCache {
-                            val rim = glassRimStroke(outline, openEdges, size, layoutDirection, this)
-                            onDrawWithContent {
-                                drawContent()
-                                drawGlassRim(rim)
-                            }
-                        }
-                    }
-                }
-            ),
+            // No rim. #82 drew one all the way round - white from 8 % along
+            // the sides to 55 % at the top-left, as a sweep gradient - to
+            // suggest a lit edge. On a card it reads as light; on a 32 dp
+            // chip the same stroke is a ring with a visible gradient in it,
+            // and the launcher is mostly chips. An outline is also not what
+            // this material is: glass is told from its surroundings by what
+            // shows through it and by the light that catches its top edge,
+            // not by being drawn around.
+            //
+            // The specular stays, and it is now the whole of the edge light.
+            // Kept as one removal rather than a per-surface exception, so
+            // there is one look to reason about (ADR 0004).
+            ,
         propagateMinConstraints = true,
     ) {
         MaterialTheme(

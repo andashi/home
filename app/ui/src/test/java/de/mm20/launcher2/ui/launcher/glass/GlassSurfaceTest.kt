@@ -62,7 +62,7 @@ class GlassSurfaceTest {
         val info = info()
         assertEquals(
             GlassSurfaceInfo(
-                tint = 0.35f, radiusDp = 28f, scrimAlpha = 0f, pill = false, lens = true, rim = true,
+                tint = 0.35f, radiusDp = 28f, scrimAlpha = 0f, pill = false, lens = true, rim = false,
                 // A card is lensed with the glass radius.
                 lensRadiusDp = 28f,
                 layers = info.layers,
@@ -104,9 +104,15 @@ class GlassSurfaceTest {
     }
 
     @Test
-    fun `every surface has the rim and the lens, a pill too`() {
+    fun `every surface has the lens and no rim, a pill too`() {
+        // REVERSED on the rim, under the name "every surface has the rim and
+        // the lens, a pill too". #82 drew a sweep-gradient stroke all the way
+        // round to suggest a lit edge; on a card that reads as light, on a
+        // 32 dp chip it is a ring with a gradient in it, and this launcher is
+        // mostly chips. The lens is untouched and is the control here: the
+        // removal is of the outline, not of the material.
         show(pill = true)
-        assertEquals(true, info().rim)
+        assertEquals(false, info().rim)
         assertEquals(true, info().lens)
     }
 

@@ -6,11 +6,12 @@ wallpaper and the theme. Design background: [ADR 0004](../architecture/adr/0004-
 ## Glass
 
 Every card, the dock, the search pill and every icon chip is a glass surface:
-the blurred wallpaper under it, bent at the edge like a lens, an opaque ground,
-a tint of the zone's color, a light rim that is bright at the top-left, and a
-short specular at the top edge.
+the blurred wallpaper under it, bent at the edge like a lens, an opaque ground
+where text sits on it, a tint of the zone's color, and a short specular at the
+top edge. No outline: glass is told from its surroundings by what shows
+through it, not by being drawn around.
 
-<img alt="A glass surface, layer by layer: the blurred wallpaper backdrop, the tint, the edge lens, the rim light and the specular" src="img/glass-anatomy.svg" width="720">
+<img alt="A glass surface, layer by layer: the blurred wallpaper backdrop, the tint, the edge lens and the specular" src="img/glass-anatomy.svg" width="720">
 
 <!-- config -->
 ```json
