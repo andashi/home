@@ -195,7 +195,10 @@ cat > "$VALID_CONFIG" <<'EOF'
   },
   "appearance": {
     // Not the defaults, so applying it is a real change.
-    "glass": { "blur": 16, "tint": 0.5, "radius": 20, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false },
+    // floor set although it is the default: a key a config leaves out is left
+    // as it is, so restoring this file after the changed one (floor 0.5) only
+    // brings the default back if the file names it.
+    "glass": { "blur": 16, "tint": 0.5, "radius": 20, "floor": 0, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false },
     // All five away from their defaults (#3 slice 3, slice 4, #229).
     "theme": { "mode": "dark", "colors": "high-contrast", "shapes": "extra-round", "typography": "serif", "colorSource": "wallpaper" },
     // #3 slice 1: both bars away from their defaults.
@@ -703,7 +706,7 @@ assert_jq "$LAST_REPORT" \
   '[.diagnostics[] | select(.code == "inert-key" and .path == "appearance.transparency")] | length == 1' \
   "a file that still carries transparency gets exactly one inert-key diagnostic"
 assert_jq "$effective" \
-  '.appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false} and (.appearance | has("transparency") | not)' \
+  '.appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false,"scheme":"wallpaper"} and (.appearance | has("transparency") | not)' \
   "transparency has no effect: glass unchanged, transparency not served"
 ok "transparency: reported inert, no effect, not served back"
 
