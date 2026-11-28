@@ -30,12 +30,22 @@ class WallpaperStoreTest {
          * system refusing to answer - so it is the full [RenderState] here.
          */
         var renderState = RenderState.NotRendered
+        /**
+         * Whether the system's file can be read at all. False is this
+         * launcher's real platform: from Android 14 the file is closed to an
+         * app without READ_WALLPAPER_INTERNAL, so every question is Unknown.
+         */
+        var readable = true
         val applied = mutableListOf<Pair<File, WallpaperTarget>>()
         override fun currentIds() = ids
         override fun isRendered(target: WallpaperTarget) = renderState
         override fun apply(file: File, target: WallpaperTarget): WallpaperIds {
             applied += file to target
-            renderState = if (foreground) RenderState.Rendered else RenderState.NotRendered
+            renderState = when {
+                !readable -> RenderState.Unknown
+                foreground -> RenderState.Rendered
+                else -> RenderState.NotRendered
+            }
             ids = WallpaperIds(
                 system = if (target != WallpaperTarget.Lock) ids.system + 1 else ids.system,
                 lock = if (target != WallpaperTarget.Home) ids.lock + 1 else ids.lock,
@@ -118,6 +128,31 @@ class WallpaperStoreTest {
 
         assertEquals(false, store.ensureRendered())
         assertEquals("nothing may be written on an answer nobody gave", writes, applier.applied.size)
+    }
+
+    @Test
+    fun `a set nobody can check afterwards reports nothing`() = runTest {
+        // On the launcher's own platform every check after a set is Unknown,
+        // so a diagnostic there would come with every set - "stored but not
+        // yet rendered" for a wallpaper on screen, the false alarm #267 was
+        // filed about. Pending is reported on an answer only.
+        applier.readable = false
+
+        assertEquals(emptyList<String>(), store.apply("home.jpg", WallpaperTarget.Both).map { it.code })
+    }
+
+    @Test
+    fun `a set the system says it did not draw is reported pending`() = runTest {
+        // Control for the one above: NotRendered after a foreground set is an
+        // answer, and it is still reported. Without this, "never reports"
+        // would pass the test above as well as the rule does.
+        val undrawn = object : WallpaperApplier by applier {
+            override fun apply(file: File, target: WallpaperTarget) =
+                applier.apply(file, target).also { applier.renderState = RenderState.NotRendered }
+        }
+        val s = DefaultWallpaperStore(context, undrawn, visible) { elapsed }
+
+        assertEquals(listOf("wallpaper-pending-foreground"), s.apply("home.jpg", WallpaperTarget.Both).map { it.code })
     }
 
     @Test

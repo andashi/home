@@ -337,11 +337,15 @@ class DefaultWallpaperStore(
                     lockId = ids.lock,
                 )
             )
-            // Unknown reports pending rather than nothing: saying "come back
-            // and look" costs a diagnostic, and claiming it is drawn when
-            // nobody could tell costs the person a wallpaper that never
-            // arrived (#267).
-            return if (applier.isRendered(target) == RenderState.Rendered) {
+            // Only an answer reports pending. The set above ran with this
+            // profile in front and returned fresh ids; from there the crop is
+            // the system's. Unknown is not "not drawn": from Android 14 the
+            // system's wallpaper file is closed to a launcher without
+            // READ_WALLPAPER_INTERNAL, which this one does not ask for
+            // (appearance.md), so Unknown is what every set gets on its own
+            // platform - and a diagnostic on every set, promising a re-apply
+            // nothing would perform, is the false alarm #267 removed.
+            return if (applier.isRendered(target) != RenderState.NotRendered) {
                 emptyList()
             } else {
                 listOf(
