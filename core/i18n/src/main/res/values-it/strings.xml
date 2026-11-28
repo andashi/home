@@ -421,4 +421,5 @@
     <string name="grid_resize_taller">Più alto</string>
     <string name="grid_resize_handle">Ridimensiona</string>
     <string name="grid_locked">Il layout della schermata Home è bloccato dalla sua configurazione</string>
+    <string name="search_no_results">Niente su questo dispositivo corrisponde a «%1$s»</string>
 </resources>

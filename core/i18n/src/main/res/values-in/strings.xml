@@ -176,4 +176,5 @@
     <string name="grid_resize_taller">Lebih tinggi</string>
     <string name="grid_resize_handle">Ubah ukuran</string>
     <string name="grid_locked">Tata letak layar utama dikunci oleh konfigurasinya</string>
+    <string name="search_no_results">Tidak ada di perangkat ini yang cocok dengan “%1$s”</string>
 </resources>

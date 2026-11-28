@@ -41,4 +41,5 @@
     <string name="grid_resize_taller">Daha hündür</string>
     <string name="grid_resize_handle">Ölçünü dəyiş</string>
     <string name="grid_locked">Əsas ekranın düzümü konfiqurasiya ilə kilidlənib</string>
+    <string name="search_no_results">Bu cihazda “%1$s” ilə uyğun gələn heç nə yoxdur</string>
 </resources>

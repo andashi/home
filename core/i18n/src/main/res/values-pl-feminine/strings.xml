@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">Wyższy</string>
     <string name="grid_resize_handle">Zmień rozmiar</string>
     <string name="grid_locked">Układ ekranu głównego jest zablokowany przez konfigurację</string>
+    <string name="search_no_results">Nic na tym urządzeniu nie pasuje do „%1$s”</string>
 </resources>

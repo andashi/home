@@ -26,4 +26,5 @@
     <string name="grid_resize_taller">Pli alta</string>
     <string name="grid_resize_handle">Ŝanĝi grandon</string>
     <string name="grid_locked">La aranĝo de la hejmekrano estas ŝlosita de ĝia agordo</string>
+    <string name="search_no_results">Nenio en ĉi tiu aparato kongruas kun “%1$s”</string>
 </resources>

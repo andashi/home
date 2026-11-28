@@ -562,4 +562,5 @@
     <string name="grid_resize_taller">Daha uzun</string>
     <string name="grid_resize_handle">Yeniden boyutlandır</string>
     <string name="grid_locked">Ana ekran düzeni yapılandırması tarafından kilitlendi</string>
+    <string name="search_no_results">Bu cihazda “%1$s” ile eşleşen bir şey yok</string>
 </resources>

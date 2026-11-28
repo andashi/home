@@ -426,4 +426,5 @@
     <string name="grid_resize_taller">Павялічыць вышыню</string>
     <string name="grid_resize_handle">Змяніць памер</string>
     <string name="grid_locked">Размяшчэнне на галоўным экране заблакіравана канфігурацыяй</string>
+    <string name="search_no_results">Нічога на гэтай прыладзе не адпавядае «%1$s»</string>
 </resources>

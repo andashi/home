@@ -116,4 +116,5 @@
     <string name="grid_resize_taller">লম্বা</string>
     <string name="grid_resize_handle">আকার পরিবর্তন করুন</string>
     <string name="grid_locked">হোম স্ক্রিনের লেআউট কনফিগারেশন দ্বারা লক করা আছে</string>
+    <string name="search_no_results">এই ডিভাইসে “%1$s”-এর সঙ্গে কিছুই মেলে না</string>
 </resources>

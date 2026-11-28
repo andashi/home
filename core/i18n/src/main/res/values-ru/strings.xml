@@ -398,4 +398,5 @@
     <string name="grid_resize_taller">Увеличить высоту</string>
     <string name="grid_resize_handle">Изменить размер</string>
     <string name="grid_locked">Расположение на главном экране заблокировано конфигурацией</string>
+    <string name="search_no_results">На этом устройстве ничего не найдено по запросу «%1$s»</string>
 </resources>

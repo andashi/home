@@ -33,4 +33,5 @@
     <string name="grid_resize_taller">Lebih tinggi</string>
     <string name="grid_resize_handle">Ubah saiz</string>
     <string name="grid_locked">Susun atur skrin utama dikunci oleh konfigurasinya</string>
+    <string name="search_no_results">Tiada apa-apa pada peranti ini yang sepadan dengan “%1$s”</string>
 </resources>

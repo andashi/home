@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">גבוה יותר</string>
     <string name="grid_resize_handle">שינוי גודל</string>
     <string name="grid_locked">פריסת מסך הבית נעולה על ידי ההגדרות שלה</string>
+    <string name="search_no_results">שום דבר במכשיר הזה לא תואם ל־„%1$s”</string>
 </resources>

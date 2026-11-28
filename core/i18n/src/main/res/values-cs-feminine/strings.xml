@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">Vyšší</string>
     <string name="grid_resize_handle">Změnit velikost</string>
     <string name="grid_locked">Rozvržení domovské obrazovky je uzamčeno konfigurací</string>
+    <string name="search_no_results">Na tomto zařízení nic neodpovídá „%1$s“</string>
 </resources>

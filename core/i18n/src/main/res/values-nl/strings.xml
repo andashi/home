@@ -415,4 +415,5 @@
     <string name="grid_resize_taller">Hoger</string>
     <string name="grid_resize_handle">Formaat wijzigen</string>
     <string name="grid_locked">De indeling van het startscherm is vergrendeld door de configuratie</string>
+    <string name="search_no_results">Niets op dit apparaat komt overeen met ‘%1$s’</string>
 </resources>

@@ -375,4 +375,5 @@
     <string name="grid_resize_taller">Altuagoa</string>
     <string name="grid_resize_handle">Aldatu tamaina</string>
     <string name="grid_locked">Hasierako pantailaren diseinua konfigurazioak blokeatuta dauka</string>
+    <string name="search_no_results">Gailu honetan ez dago “%1$s”-rekin bat datorren ezer</string>
 </resources>

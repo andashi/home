@@ -245,4 +245,5 @@
     <string name="grid_resize_taller">Kõrgem</string>
     <string name="grid_resize_handle">Muuda suurust</string>
     <string name="grid_locked">Avakuva paigutus on seadistusega lukustatud</string>
+    <string name="search_no_results">Selles seadmes ei vasta miski päringule „%1$s“</string>
 </resources>

@@ -268,4 +268,5 @@
     <string name="grid_resize_taller">Aukščiau</string>
     <string name="grid_resize_handle">Keisti dydį</string>
     <string name="grid_locked">Pagrindinio ekrano išdėstymas užrakintas konfigūracijos</string>
+    <string name="search_no_results">Šiame įrenginyje niekas neatitinka „%1$s“</string>
 </resources>

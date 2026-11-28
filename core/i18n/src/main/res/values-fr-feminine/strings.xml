@@ -11,4 +11,5 @@
     <string name="grid_resize_taller">Plus haut</string>
     <string name="grid_resize_handle">Redimensionner</string>
     <string name="grid_locked">La disposition de l\'écran d\'accueil est verrouillée par sa configuration</string>
+    <string name="search_no_results">Rien sur cet appareil ne correspond à « %1$s »</string>
 </resources>

@@ -408,4 +408,5 @@
     <string name="grid_resize_taller">สูงขึ้น</string>
     <string name="grid_resize_handle">ปรับขนาด</string>
     <string name="grid_locked">เลย์เอาต์หน้าจอหลักถูกล็อกโดยการกำหนดค่า</string>
+    <string name="search_no_results">ไม่มีสิ่งใดในอุปกรณ์นี้ที่ตรงกับ “%1$s”</string>
 </resources>

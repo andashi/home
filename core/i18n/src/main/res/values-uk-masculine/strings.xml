@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">Збільшити висоту</string>
     <string name="grid_resize_handle">Змінити розмір</string>
     <string name="grid_locked">Розташування на головному екрані заблоковано конфігурацією</string>
+    <string name="search_no_results">На цьому пристрої нічого не відповідає «%1$s»</string>
 </resources>

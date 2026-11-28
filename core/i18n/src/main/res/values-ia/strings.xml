@@ -87,4 +87,5 @@
     <string name="grid_resize_taller">Plus alte</string>
     <string name="grid_resize_handle">Cambiar le dimension</string>
     <string name="grid_locked">Le disposition del schermo initial es serrate per su configuration</string>
+    <string name="search_no_results">Nihil in iste apparato corresponde a “%1$s”</string>
 </resources>

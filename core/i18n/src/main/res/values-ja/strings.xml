@@ -113,4 +113,5 @@
     <string name="grid_resize_taller">高さを高く</string>
     <string name="grid_resize_handle">サイズ変更</string>
     <string name="grid_locked">ホーム画面のレイアウトは設定によりロックされています</string>
+    <string name="search_no_results">このデバイスには「%1$s」に一致するものがありません</string>
 </resources>

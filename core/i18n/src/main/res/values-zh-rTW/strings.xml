@@ -404,4 +404,5 @@
     <string name="grid_resize_taller">變高</string>
     <string name="grid_resize_handle">調整大小</string>
     <string name="grid_locked">主畫面版面配置已被其設定鎖定</string>
+    <string name="search_no_results">此裝置上沒有與「%1$s」相符的內容</string>
 </resources>
