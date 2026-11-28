@@ -7,10 +7,13 @@ import kotlin.math.min
 
 /**
  * What makes the glass liquid rather than frosted (#82): the directional rim
- * and the edge lens. No config key for either - one look (ADR 0004) - so the
- * constants live here, next to the contrast factors, and the goldens pin them.
+ * and the edge lens. These defaults keep the original appearance when a
+ * configuration leaves the optical controls unspecified.
  */
 object GlassLook {
+    const val SpecularAlpha = 0.18f
+    const val SpecularHeightFraction = 0.25f
+
     /** Width of the rim, dp. */
     const val RimWidthDp = 1.25f
 

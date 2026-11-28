@@ -38,7 +38,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.semantics.semantics
-import de.mm20.launcher2.glass.GlassLook
+import de.mm20.launcher2.ui.launcher.glass.LocalGlassStyle
 import de.mm20.launcher2.ui.launcher.glass.ClearIcon
 import de.mm20.launcher2.ui.launcher.glass.ClearIconKey
 import de.mm20.launcher2.ui.launcher.glass.ClearIconKind
@@ -292,7 +292,7 @@ private fun ClearLauncherIcon(
         GlassSurface(
             modifier = Modifier.fillMaxSize(),
             shape = SquircleShape,
-            tintBoost = GlassLook.ChipTintBoost,
+            tintBoost = LocalGlassStyle.current.chipTintBoost,
             // A bitmap; the label sits outside this chip.
             carriesText = false,
         ) {

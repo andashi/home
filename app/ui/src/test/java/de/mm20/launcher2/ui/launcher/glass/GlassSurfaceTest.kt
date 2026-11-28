@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
@@ -20,6 +23,7 @@ import de.mm20.launcher2.glass.GlassStyle
 import de.mm20.launcher2.glass.RenderedBackdrop
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -134,5 +138,26 @@ class GlassSurfaceTest {
         fun info(tag: String) = composeRule.onNodeWithTag(tag).fetchSemanticsNode().config[GlassSurfaceKey]
         assertEquals(0f, info("strip").lensRadiusDp)
         assertEquals(null, info("chip").lensRadiusDp)
+    }
+
+    @Test
+    fun `a configured highlight paints only its cap and a zero lens stops bending`() {
+        composeRule.setContent {
+            MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme(surface = Color.Black)) {
+                CompositionLocalProvider(
+                    LocalGlassStyle provides DefaultStyle.copy(
+                        tint = 1f, radiusDp = 0f, specular = 1f, specularHeight = .1f, lensStrengthDp = 0f,
+                    ),
+                ) {
+                    GlassSurface(Modifier.size(120.dp).testTag("surface")) {}
+                }
+            }
+        }
+
+        assertEquals(false, info().lens)
+        val pixels = composeRule.onNodeWithTag("surface").captureToImage().toPixelMap()
+        val center = pixels.width / 2
+        assertTrue("top highlight is bright", pixels[center, 1].red > .5f)
+        assertEquals("the highlight stays inside its cap", Color.Black, pixels[center, pixels.height / 5])
     }
 }

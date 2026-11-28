@@ -198,9 +198,9 @@ cat > "$VALID_CONFIG" <<'EOF'
     // floor set although it is the default: a key a config leaves out is left
     // as it is, so restoring this file after the changed one (floor 0.5) only
     // brings the default back if the file names it.
-    "glass": { "blur": 16, "tint": 0.5, "radius": 20, "floor": 0, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false },
+    "glass": { "blur": 16, "tint": 0.5, "radius": 20, "floor": 0, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false, "specular": 0.3, "specularHeight": 0.4, "chipTintBoost": 0.1, "lensBand": 12, "lensStrength": 4 },
     // All five away from their defaults (#3 slice 3, slice 4, #229).
-    "theme": { "mode": "dark", "colors": "high-contrast", "shapes": "extra-round", "typography": "serif", "colorSource": "wallpaper" },
+    "theme": { "mode": "dark", "colors": "high-contrast", "shapes": "extra-round", "typography": "serif", "colorSource": "wallpaper", "palette": { "light": { "primary": "#713B57" }, "dark": { "surface": "#21191F", "onSurface": "#F9EAF2" } } },
     // #3 slice 1: both bars away from their defaults.
     "systemBars": {
       "statusBar": { "hidden": true, "icons": "dark" },
@@ -288,8 +288,8 @@ cat > "$CHANGED_CONFIG" <<'EOF'
     "enforceThemed": false,
   },
   "appearance": {
-    "glass": { "blur": 32, "tint": 0.2, "radius": 12, "floor": 0.5, "contrast": "low", "wallpaperBlur": true, "searchWallpaperBlur": true },
-    "theme": { "mode": "light", "colors": "black-and-white", "shapes": "cut", "typography": "monospace", "colorSource": "system" },
+    "glass": { "blur": 32, "tint": 0.2, "radius": 12, "floor": 0.5, "contrast": "low", "wallpaperBlur": true, "searchWallpaperBlur": true, "specular": 0.0, "lensStrength": 0 },
+    "theme": { "mode": "light", "colors": "black-and-white", "shapes": "cut", "typography": "monospace", "colorSource": "system", "palette": {} },
     "systemBars": {
       "statusBar": { "hidden": false, "icons": "light" },
       "navigationBar": { "hidden": true, "icons": "dark" },
@@ -424,8 +424,8 @@ EFFECTIVE_FILTER='
   .schemaVersion == 2
   and .icons.themed == true
   and .icons.enforceThemed == true
-  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false,"scheme":"wallpaper"}
-  and .appearance.theme == {"mode":"dark","colors":"high-contrast","shapes":"extra-round","typography":"serif","colorSource":"wallpaper"}
+  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false,"scheme":"wallpaper","specular":0.3,"specularHeight":0.4,"chipTintBoost":0.1,"lensBand":12,"lensStrength":4}
+  and .appearance.theme == {"mode":"dark","colors":"high-contrast","shapes":"extra-round","typography":"serif","colorSource":"wallpaper","palette":{"light":{"primary":"#713B57"},"dark":{"surface":"#21191F","onSurface":"#F9EAF2"}}}
   and (.appearance | has("transparency") | not)
   and (.search | del(.actions)) == {"favorites":false,"allApps":true,"layout":"list","labels":true,"contacts":false,"shortcuts":true,"filterBar":true,"openKeyboard":true,"launchOnEnter":true,"reversed":true,"hiddenItemsButton":false,"barPosition":"bottom","listIcons":true,"appDetails":true,"contactsCallOnTap":false,"frequentlyUsed":true,"frequentlyUsedRows":1,"favoritesEditButton":true,"compactTags":false,"transliterator":"auto","defaultFilter":["apps","shortcuts","contacts"],"filterBarItems":["apps","shortcuts","contacts","hidden"],"shortcutsExcluded":[]}
   and .search.actions == [{"type":"call"},{"type":"message"},{"type":"email"},{"type":"contact"},{"type":"alarm"},{"type":"timer"},{"type":"calendar"},{"type":"website"},{"type":"websearch"}]
@@ -446,7 +446,7 @@ CHANGED_FILTER='
   .schemaVersion == 2
   and .icons.themed == false
   and .icons.enforceThemed == false
-  and .appearance.glass == {"blur":32.0,"tint":0.2,"radius":12.0,"floor":0.5,"contrast":"low","wallpaperBlur":true,"searchWallpaperBlur":true,"scheme":"wallpaper"}
+  and .appearance.glass == {"blur":32.0,"tint":0.2,"radius":12.0,"floor":0.5,"contrast":"low","wallpaperBlur":true,"searchWallpaperBlur":true,"scheme":"wallpaper","specular":0.0,"specularHeight":0.4,"chipTintBoost":0.1,"lensBand":12,"lensStrength":0}
   and .appearance.theme == {"mode":"light","colors":"black-and-white","shapes":"cut","typography":"monospace","colorSource":"system"}
   and (.search | del(.actions)) == {"favorites":true,"allApps":true,"layout":"grid","labels":true,"contacts":true,"shortcuts":true,"filterBar":true,"openKeyboard":true,"launchOnEnter":true,"reversed":false,"hiddenItemsButton":false,"barPosition":"top","listIcons":true,"appDetails":true,"contactsCallOnTap":false,"frequentlyUsed":true,"frequentlyUsedRows":1,"favoritesEditButton":true,"compactTags":false,"transliterator":"auto","defaultFilter":["apps","shortcuts","contacts"],"filterBarItems":["apps","shortcuts","contacts","hidden"],"shortcutsExcluded":[]}
   and .home.searchBar.position == "top"
@@ -706,7 +706,7 @@ assert_jq "$LAST_REPORT" \
   '[.diagnostics[] | select(.code == "inert-key" and .path == "appearance.transparency")] | length == 1' \
   "a file that still carries transparency gets exactly one inert-key diagnostic"
 assert_jq "$effective" \
-  '.appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false,"scheme":"wallpaper"} and (.appearance | has("transparency") | not)' \
+  '.appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false,"scheme":"wallpaper","specular":0.3,"specularHeight":0.4,"chipTintBoost":0.1,"lensBand":12,"lensStrength":4} and (.appearance | has("transparency") | not)' \
   "transparency has no effect: glass unchanged, transparency not served"
 ok "transparency: reported inert, no effect, not served back"
 

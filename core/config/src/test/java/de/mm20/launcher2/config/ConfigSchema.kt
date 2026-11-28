@@ -385,6 +385,11 @@ internal object ConfigSchema {
         "appearance.glass.tint" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassTint),
         "appearance.glass.radius" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassRadius),
         "appearance.glass.floor" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassFloor),
+        "appearance.glass.specular" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassFraction),
+        "appearance.glass.specularHeight" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassFraction),
+        "appearance.glass.chipTintBoost" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassFraction),
+        "appearance.glass.lensBand" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassLensDistance),
+        "appearance.glass.lensStrength" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassLensDistance),
         "appearance.wallpaper.image" to pattern(ConfigValidator.imageNameRegex),
         "home.favorites" to maxItems(ConfigValidator.MaxFavorites),
         "home.favorites[].packageName" to packageNameLimits(),
@@ -439,7 +444,13 @@ internal object ConfigSchema {
         "tags[].apps[].packageName" to packageNameLimits(),
         "tags[].apps[].activity" to pattern(ConfigValidator.activityNameRegex) +
             mapOf("maxLength" to JsonPrimitive(ConfigValidator.MaxPackageNameLength)),
-    )
+    ) + buildMap {
+        for (variant in listOf("light", "dark")) {
+            for (role in themePaletteRoleNames) {
+                put("appearance.theme.palette.$variant.$role", pattern(ConfigValidator.paletteColorRegex))
+            }
+        }
+    }
 
     // ---- helpers ----
 

@@ -231,6 +231,14 @@ Inert today, for a stated reason (`ConfigParserTest` pins the list):
 `appearance.glass` and `home.grid.labels` were inert while only stored and
 served back (#73, #74) and are applied since the surfaces draw them (#75).
 
+### Theme palettes
+
+`appearance.theme.palette` defines optional `light` and `dark` Material
+role overrides in opaque `#RRGGBB`. Unspecified roles inherit from the
+selected color scheme. A supplied palette replaces the previous overrides
+as a whole. An empty object clears them. See
+[Appearance](../../configuration/appearance.md#theme) for the role list.
+
 ### Glass (ADR 0004, #24)
 
 ```jsonc
@@ -247,6 +255,11 @@ served back (#73, #74) and are applied since the surfaces draw them (#75).
 | `appearance.glass.scheme` | `wallpaper` / `light` / `dark`: the scheme glass is painted in, ground and text together; text with no glass under it keeps following the wallpaper | enum | `wallpaper` |
 | `appearance.glass.wallpaperBlur` | the home background is the blurred backdrop, not the sharp wallpaper (#82) | boolean | `true` |
 | `appearance.glass.searchWallpaperBlur` | the background behind search is the blurred backdrop, whatever `wallpaperBlur` says; search is an overlay (#91) | boolean | `true` |
+| `appearance.glass.specular` | White alpha at the top edge. Set 0 to turn off the highlight | 0..1 | 0.18 |
+| `appearance.glass.specularHeight` | Maximum fraction of the surface height covered by the highlight, capped at 24 dp | 0..1 | 0.25 |
+| `appearance.glass.chipTintBoost` | Extra tint alpha on app icon chips | 0..1 | 0.08 |
+| `appearance.glass.lensBand` | Width of the refracting band in dp | 0..64 | 18 |
+| `appearance.glass.lensStrength` | Maximum edge displacement in dp | 0..64 | 10 |
 | `home.grid.labels` | labels under grid items; never on the dock | boolean | `true` |
 
 Numbers decode as floats, so a generator that writes `24.0` does not lose the

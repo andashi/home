@@ -85,6 +85,11 @@ internal class FakeLauncherConfigSettings(
                         glassTint = mutation.tint ?: state.glassTint,
                         glassRadius = mutation.radius ?: state.glassRadius,
                         glassContrast = mutation.contrast ?: state.glassContrast,
+                        glassSpecular = mutation.specular ?: state.glassSpecular,
+                        glassSpecularHeight = mutation.specularHeight ?: state.glassSpecularHeight,
+                        glassChipTintBoost = mutation.chipTintBoost ?: state.glassChipTintBoost,
+                        glassLensBand = mutation.lensBand ?: state.glassLensBand,
+                        glassLensStrength = mutation.lensStrength ?: state.glassLensStrength,
                     )
 
                 is ConfigMutation.SetWidgetsEnabled ->

@@ -14,6 +14,7 @@ import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.ThemeRepository
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.theme.colorscheme.darkColorSchemeOf
+import de.mm20.launcher2.ui.theme.colorscheme.withPalette
 import de.mm20.launcher2.ui.theme.colorscheme.lightColorSchemeOf
 import de.mm20.launcher2.ui.theme.shapes.shapesOf
 import de.mm20.launcher2.ui.theme.typography.typographyOf
@@ -47,6 +48,8 @@ fun LauncherTheme(
         }
     }.collectAsState(null)
 
+    val palette by remember { uiSettings.themePalette }.collectAsState(null)
+
     val colorSchemePref by remember { uiSettings.colorScheme }.collectAsState(
         ColorSchemePref.System
     )
@@ -57,11 +60,15 @@ fun LauncherTheme(
         return
     }
 
-    val schemes = LauncherColorSchemes(
-        light = lightColorSchemeOf(themeColors!!),
-        dark = darkColorSchemeOf(themeColors!!),
-        darkTheme = darkTheme,
-    )
+    val lightScheme = lightColorSchemeOf(themeColors!!)
+    val darkScheme = darkColorSchemeOf(themeColors!!)
+    val schemes = remember(lightScheme, darkScheme, palette, darkTheme) {
+        LauncherColorSchemes(
+            light = lightScheme.withPalette(palette?.light),
+            dark = darkScheme.withPalette(palette?.dark),
+            darkTheme = darkTheme,
+        )
+    }
     val colorScheme = schemes.theme
 
     val shapes = shapesOf(themeShapes!!)

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import de.mm20.launcher2.config.ThemePaletteRoles
 import de.mm20.launcher2.preferences.ui.UiSettings
 import de.mm20.launcher2.themes.colors.CorePalette
 import de.mm20.launcher2.themes.colors.DefaultDarkColorScheme
@@ -88,6 +89,52 @@ internal fun colorSchemeFrom(colorScheme: ThemeColorScheme, mergedCorePalette: C
         onBackground = Color(colorScheme.onBackground.get(mergedCorePalette)),
         scrim = Color(colorScheme.scrim.get(mergedCorePalette)),
         surfaceVariant = Color(colorScheme.surfaceVariant.get(mergedCorePalette)),
+    )
+}
+
+/** Keep every role the config leaves unspecified on the selected base scheme. */
+internal fun ColorScheme.withPalette(palette: ThemePaletteRoles?): ColorScheme {
+    if (palette == null) return this
+    fun String?.colorOr(base: Color): Color =
+        this?.let { Color(0xff000000L or it.removePrefix("#").toLong(16)) } ?: base
+
+    return copy(
+        primary = palette.primary.colorOr(primary),
+        onPrimary = palette.onPrimary.colorOr(onPrimary),
+        primaryContainer = palette.primaryContainer.colorOr(primaryContainer),
+        onPrimaryContainer = palette.onPrimaryContainer.colorOr(onPrimaryContainer),
+        secondary = palette.secondary.colorOr(secondary),
+        onSecondary = palette.onSecondary.colorOr(onSecondary),
+        secondaryContainer = palette.secondaryContainer.colorOr(secondaryContainer),
+        onSecondaryContainer = palette.onSecondaryContainer.colorOr(onSecondaryContainer),
+        tertiary = palette.tertiary.colorOr(tertiary),
+        onTertiary = palette.onTertiary.colorOr(onTertiary),
+        tertiaryContainer = palette.tertiaryContainer.colorOr(tertiaryContainer),
+        onTertiaryContainer = palette.onTertiaryContainer.colorOr(onTertiaryContainer),
+        error = palette.error.colorOr(error),
+        onError = palette.onError.colorOr(onError),
+        errorContainer = palette.errorContainer.colorOr(errorContainer),
+        onErrorContainer = palette.onErrorContainer.colorOr(onErrorContainer),
+        surface = palette.surface.colorOr(surface),
+        onSurface = palette.onSurface.colorOr(onSurface),
+        onSurfaceVariant = palette.onSurfaceVariant.colorOr(onSurfaceVariant),
+        outline = palette.outline.colorOr(outline),
+        outlineVariant = palette.outlineVariant.colorOr(outlineVariant),
+        surfaceContainerLowest = palette.surfaceContainerLowest.colorOr(surfaceContainerLowest),
+        surfaceContainerLow = palette.surfaceContainerLow.colorOr(surfaceContainerLow),
+        surfaceContainer = palette.surfaceContainer.colorOr(surfaceContainer),
+        surfaceContainerHigh = palette.surfaceContainerHigh.colorOr(surfaceContainerHigh),
+        surfaceContainerHighest = palette.surfaceContainerHighest.colorOr(surfaceContainerHighest),
+        surfaceDim = palette.surfaceDim.colorOr(surfaceDim),
+        surfaceBright = palette.surfaceBright.colorOr(surfaceBright),
+        inverseOnSurface = palette.inverseOnSurface.colorOr(inverseOnSurface),
+        inverseSurface = palette.inverseSurface.colorOr(inverseSurface),
+        inversePrimary = palette.inversePrimary.colorOr(inversePrimary),
+        surfaceTint = palette.surfaceTint.colorOr(surfaceTint),
+        background = palette.background.colorOr(background),
+        onBackground = palette.onBackground.colorOr(onBackground),
+        scrim = palette.scrim.colorOr(scrim),
+        surfaceVariant = palette.surfaceVariant.colorOr(surfaceVariant),
     )
 }
 

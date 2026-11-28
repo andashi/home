@@ -19,6 +19,11 @@ data class ConfigState(
     val glassWallpaperBlur: Boolean = GlassDefaults.WallpaperBlur,
     val glassSearchWallpaperBlur: Boolean = GlassDefaults.SearchWallpaperBlur,
     val glassScheme: GlassScheme = GlassDefaults.Scheme,
+    val glassSpecular: Float = GlassDefaults.Specular,
+    val glassSpecularHeight: Float = GlassDefaults.SpecularHeight,
+    val glassChipTintBoost: Float = GlassDefaults.ChipTintBoost,
+    val glassLensBand: Float = GlassDefaults.LensBand,
+    val glassLensStrength: Float = GlassDefaults.LensStrength,
     /** `appearance.theme.mode` (#3 slice 3). */
     val themeMode: ThemeMode = ThemeMode.System,
     /**
@@ -34,6 +39,7 @@ data class ConfigState(
     val themeTypography: ThemeTypography? = ThemeTypography.GoogleSans,
     /** `appearance.theme.colorSource` (#229): the system palette by default. */
     val themeColorSource: ThemeColorSource = ThemeColorSource.System,
+    val themePalette: ThemePaletteConfig? = null,
     val searchBarPosition: SearchBarPosition = SearchBarPosition.Top,
     /** `home.searchBar.fixed` (#3 slice 1). */
     val searchBarFixed: Boolean = false,
@@ -158,6 +164,11 @@ sealed class ConfigMutation {
         val wallpaperBlur: Boolean? = null,
         val searchWallpaperBlur: Boolean? = null,
         val scheme: GlassScheme? = null,
+        val specular: Float? = null,
+        val specularHeight: Float? = null,
+        val chipTintBoost: Float? = null,
+        val lensBand: Float? = null,
+        val lensStrength: Float? = null,
     ) : ConfigMutation() {
         override val section = "appearance.glass"
     }
@@ -169,6 +180,7 @@ sealed class ConfigMutation {
         val shapes: ThemeShapes? = null,
         val typography: ThemeTypography? = null,
         val colorSource: ThemeColorSource? = null,
+        val palette: ThemePaletteConfig? = null,
     ) : ConfigMutation() {
         override val section = "appearance.theme"
     }
@@ -317,28 +329,22 @@ object ConfigDiffer {
         }
 
         desired.appearance?.glass?.let { glass ->
-            val blur = glass.blur?.takeIf { it != current.glassBlur }
-            val tint = glass.tint?.takeIf { it != current.glassTint }
-            val radius = glass.radius?.takeIf { it != current.glassRadius }
-            val floor = glass.floor?.takeIf { it != current.glassFloor }
-            val contrast = glass.contrast?.takeIf { it != current.glassContrast }
-            val wallpaperBlur = glass.wallpaperBlur?.takeIf { it != current.glassWallpaperBlur }
-            val searchWallpaperBlur = glass.searchWallpaperBlur?.takeIf { it != current.glassSearchWallpaperBlur }
-            val scheme = glass.scheme?.takeIf { it != current.glassScheme }
-            if (blur != null || tint != null || radius != null || floor != null || contrast != null ||
-                wallpaperBlur != null || searchWallpaperBlur != null || scheme != null
-            ) {
-                mutations += ConfigMutation.SetGlass(
-                    blur = blur,
-                    tint = tint,
-                    radius = radius,
-                    floor = floor,
-                    contrast = contrast,
-                    wallpaperBlur = wallpaperBlur,
-                    searchWallpaperBlur = searchWallpaperBlur,
-                    scheme = scheme,
-                )
-            }
+            val changed = ConfigMutation.SetGlass(
+                blur = glass.blur?.takeIf { it != current.glassBlur },
+                tint = glass.tint?.takeIf { it != current.glassTint },
+                radius = glass.radius?.takeIf { it != current.glassRadius },
+                floor = glass.floor?.takeIf { it != current.glassFloor },
+                contrast = glass.contrast?.takeIf { it != current.glassContrast },
+                wallpaperBlur = glass.wallpaperBlur?.takeIf { it != current.glassWallpaperBlur },
+                searchWallpaperBlur = glass.searchWallpaperBlur?.takeIf { it != current.glassSearchWallpaperBlur },
+                scheme = glass.scheme?.takeIf { it != current.glassScheme },
+                specular = glass.specular?.takeIf { it != current.glassSpecular },
+                specularHeight = glass.specularHeight?.takeIf { it != current.glassSpecularHeight },
+                chipTintBoost = glass.chipTintBoost?.takeIf { it != current.glassChipTintBoost },
+                lensBand = glass.lensBand?.takeIf { it != current.glassLensBand },
+                lensStrength = glass.lensStrength?.takeIf { it != current.glassLensStrength },
+            )
+            if (changed != ConfigMutation.SetGlass()) mutations += changed
         }
 
         desired.appearance?.theme?.let { theme ->
@@ -349,11 +355,12 @@ object ConfigDiffer {
             val shapes = theme.shapes?.takeIf { it != current.themeShapes }
             val typography = theme.typography?.takeIf { it != current.themeTypography }
             val colorSource = theme.colorSource?.takeIf { it != current.themeColorSource }
-            if (mode != null || colors != null || shapes != null || typography != null || colorSource != null) {
-                mutations += ConfigMutation.SetTheme(
-                    mode = mode, colors = colors, shapes = shapes, typography = typography, colorSource = colorSource,
-                )
-            }
+            val palette = theme.palette?.normalized()?.takeIf { it != (current.themePalette ?: ThemePaletteConfig()) }
+            val changed = ConfigMutation.SetTheme(
+                mode = mode, colors = colors, shapes = shapes, typography = typography, colorSource = colorSource,
+                palette = palette,
+            )
+            if (changed != ConfigMutation.SetTheme()) mutations += changed
         }
 
         desired.search?.let { search ->

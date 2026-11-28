@@ -1,6 +1,7 @@
 package de.mm20.launcher2.preferences.ui
 
 import de.mm20.launcher2.config.GlassContrast
+import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.config.GlassScheme
 
 import de.mm20.launcher2.preferences.ColorScheme
@@ -221,6 +222,10 @@ class UiSettings internal constructor(
         }
     }
 
+    /** Explicit role overrides for the light and dark variants of the selected scheme. */
+    val themePalette
+        get() = launcherDataStore.data.map { it.uiThemePalette }.distinctUntilChanged()
+
     val colorsId
         get() = launcherDataStore.data.map {
             it.uiColorsId
@@ -290,6 +295,11 @@ class UiSettings internal constructor(
             GlassSettings(
                 it.glassBlur, it.glassTint, it.glassRadius, it.glassFloor, it.glassContrast,
                 it.glassWallpaperBlur, it.glassSearchWallpaperBlur, it.glassScheme,
+                specular = it.glassSpecular,
+                specularHeight = it.glassSpecularHeight,
+                chipTintBoost = it.glassChipTintBoost,
+                lensBand = it.glassLensBand,
+                lensStrength = it.glassLensStrength,
             )
         }.distinctUntilChanged()
 
@@ -327,4 +337,9 @@ data class GlassSettings(
     val searchWallpaperBlur: Boolean = true,
     /** `appearance.glass.scheme`: which scheme glass is painted in. */
     val scheme: GlassScheme = GlassScheme.Wallpaper,
+    val specular: Float = GlassDefaults.Specular,
+    val specularHeight: Float = GlassDefaults.SpecularHeight,
+    val chipTintBoost: Float = GlassDefaults.ChipTintBoost,
+    val lensBand: Float = GlassDefaults.LensBand,
+    val lensStrength: Float = GlassDefaults.LensStrength,
 )

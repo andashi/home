@@ -40,6 +40,7 @@ class ConfigurationDocsTest {
             .replace(Regex("^home\\.grid\\.layouts\\.(phone|fold)\\.items$"), "home.grid.layouts.<layout>.items")
             // An app a gesture opens, the same keys under every gesture (#3 slice 2).
             .replace("gestures.*.", "gestures.<gesture>.")
+            .replace(Regex("^appearance\\.theme\\.palette\\.(light|dark)\\."), "appearance.theme.palette.<variant>.")
     }
 
     @Test

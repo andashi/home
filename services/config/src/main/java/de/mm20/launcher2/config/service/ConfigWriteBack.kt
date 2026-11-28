@@ -295,6 +295,12 @@ class ConfigWriteBack(
                 "the device uses a colour scheme a person made, which appearance.theme.colors cannot name; " +
                     "the file keeps its value",
             ),
+            listOf("appearance", "theme", "palette") to Diagnostic(
+                DiagnosticCode.WriteBackSkipped,
+                "palette-inactive",
+                "appearance.theme.palette",
+                "the device has no active palette override; the file keeps its value",
+            ),
             listOf("appearance", "theme", "shapes") to Diagnostic(
                 DiagnosticCode.WriteBackSkipped,
                 "shapes-custom",

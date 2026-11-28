@@ -57,7 +57,6 @@ import de.mm20.launcher2.glass.BackdropKey
 import de.mm20.launcher2.glass.BackdropPipeline
 import de.mm20.launcher2.glass.GlassBackdropSource
 import de.mm20.launcher2.glass.GlassInputs
-import de.mm20.launcher2.glass.GlassLook
 import de.mm20.launcher2.glass.GlassStyle
 import de.mm20.launcher2.glass.ResolvedGlass
 import de.mm20.launcher2.glass.PixelRect
@@ -236,7 +235,9 @@ fun Modifier.glassBackdrop(
     // (#91: during the search transition every surface moves every frame).
     val backdrop = LocalGlassBackdrop.current
     val view = LocalView.current
-    this then GlassBackdropElement(backdrop, view, lens, cornerRadius, pill, openEdges)
+    val style = LocalGlassStyle.current
+    val lensEnabled = lens && style.lensBandDp > 0f && style.lensStrengthDp > 0f
+    this then GlassBackdropElement(backdrop, view, lensEnabled, cornerRadius, pill, openEdges, style.lensBandDp.dp, style.lensStrengthDp.dp)
 }
 
 private data class GlassBackdropElement(
@@ -246,11 +247,13 @@ private data class GlassBackdropElement(
     val cornerRadius: Dp,
     val pill: Boolean,
     val openEdges: Set<GlassEdge>,
+    val lensBand: Dp,
+    val lensStrength: Dp,
 ) : ModifierNodeElement<GlassBackdropNode>() {
-    override fun create() = GlassBackdropNode(backdrop, view, lens, cornerRadius, pill, openEdges)
+    override fun create() = GlassBackdropNode(backdrop, view, lens, cornerRadius, pill, openEdges, lensBand, lensStrength)
 
     override fun update(node: GlassBackdropNode) =
-        node.update(backdrop, view, lens, cornerRadius, pill, openEdges)
+        node.update(backdrop, view, lens, cornerRadius, pill, openEdges, lensBand, lensStrength)
 
     override fun InspectorInfo.inspectableProperties() {
         name = "glassBackdrop"
@@ -270,6 +273,8 @@ private class GlassBackdropNode(
     private var cornerRadius: Dp,
     private var pill: Boolean,
     private var openEdges: Set<GlassEdge>,
+    private var lensBand: Dp,
+    private var lensStrength: Dp,
 ) : Modifier.Node(), DrawModifierNode, GlobalPositionAwareModifierNode, SemanticsModifierNode {
 
     private var bounds: Rect? = null
@@ -298,7 +303,11 @@ private class GlassBackdropNode(
         cornerRadius: Dp,
         pill: Boolean,
         openEdges: Set<GlassEdge>,
+        lensBand: Dp,
+        lensStrength: Dp,
     ) {
+        this.lensBand = lensBand
+        this.lensStrength = lensStrength
         if (lens != this.lens) {
             this.lens = lens
             if (lens) lensShader = acquireLens() else releaseLens()
@@ -378,7 +387,7 @@ private class GlassBackdropNode(
             .also { bitmapShader = it; shaderBitmap = bitmap }
 
         val radius = if (pill) size.minDimension / 2f else cornerRadius.toPx()
-        val band = GlassLook.LensBandDp.dp.toPx()
+        val band = lensBand.toPx()
         // A segment's lens reaches past its open edges, so a seam is not bent
         // (#91); the region grows by the same amount.
         val frame = EdgeLens.frame(
@@ -391,7 +400,7 @@ private class GlassBackdropNode(
             width = size.width, height = frame.height, radius = radius,
             regionLeft = region.left.toFloat(), regionTop = region.top - frame.offsetY * scale,
             regionWidth = region.width.toFloat(), regionHeight = frame.height * scale,
-            strength = GlassLook.LensStrengthDp.dp.toPx(),
+            strength = lensStrength.toPx(),
             band = band,
         )
         val ring = ring

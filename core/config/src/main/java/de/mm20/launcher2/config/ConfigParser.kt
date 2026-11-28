@@ -122,6 +122,11 @@ object ConfigParser {
             "contrast" to KeyEffect.Applied,
             "wallpaperBlur" to KeyEffect.Applied,
             "searchWallpaperBlur" to KeyEffect.Applied,
+            "specular" to KeyEffect.Applied,
+            "specularHeight" to KeyEffect.Applied,
+            "chipTintBoost" to KeyEffect.Applied,
+            "lensBand" to KeyEffect.Applied,
+            "lensStrength" to KeyEffect.Applied,
         ),
         "appearance.wallpaper" to mapOf(
             "image" to KeyEffect.Applied,
@@ -134,7 +139,11 @@ object ConfigParser {
             "typography" to KeyEffect.Applied,
             // #229.
             "colorSource" to KeyEffect.Applied,
+            "palette" to KeyEffect.Applied,
         ),
+        "appearance.theme.palette" to listOf("light", "dark").associateWith { KeyEffect.Applied },
+        "appearance.theme.palette.light" to themePaletteRoleNames.associateWith { KeyEffect.Applied },
+        "appearance.theme.palette.dark" to themePaletteRoleNames.associateWith { KeyEffect.Applied },
         "home" to mapOf(
             "searchBar" to KeyEffect.Applied,
             "favorites" to KeyEffect.Applied,

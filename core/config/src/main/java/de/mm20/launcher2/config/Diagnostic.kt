@@ -42,6 +42,7 @@ enum class DiagnosticCode(val code: String, val severity: Severity) {
     InputTooLarge("input-too-large", Severity.Error),
     InvalidApps("invalid-apps", Severity.Error),
     InvalidGlass("invalid-glass", Severity.Error),
+    InvalidPalette("invalid-palette", Severity.Error),
     InvalidGridColumns("invalid-grid-columns", Severity.Error),
     InvalidGridGeometry("invalid-grid-geometry", Severity.Error),
     InvalidGridItemId("invalid-grid-item-id", Severity.Error),

@@ -19,6 +19,7 @@ import de.mm20.launcher2.config.SearchFilterItem
 import de.mm20.launcher2.preferences.KeyboardFilterBarItem
 import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.config.ThemeMode
+import de.mm20.launcher2.config.ThemePaletteConfig
 import de.mm20.launcher2.preferences.BuiltInColorSchemes
 import de.mm20.launcher2.preferences.BuiltInShapes
 import de.mm20.launcher2.preferences.BuiltInTypography
@@ -194,6 +195,11 @@ internal class LauncherConfigSettingsImpl(
             glassWallpaperBlur = data.glassWallpaperBlur,
             glassSearchWallpaperBlur = data.glassSearchWallpaperBlur,
             glassScheme = data.glassScheme,
+            glassSpecular = data.glassSpecular,
+            glassSpecularHeight = data.glassSpecularHeight,
+            glassChipTintBoost = data.glassChipTintBoost,
+            glassLensBand = data.glassLensBand,
+            glassLensStrength = data.glassLensStrength,
             themeMode = when (data.uiColorScheme) {
                 ColorScheme.Light -> ThemeMode.Light
                 ColorScheme.Dark -> ThemeMode.Dark
@@ -205,6 +211,7 @@ internal class LauncherConfigSettingsImpl(
             themeTypography = BuiltInTypographyIds.entries.firstOrNull { it.value == data.uiTypographyId }?.key,
             // The stored name says compat; what it does is pick the colour source (ColorScheme.kt).
             themeColorSource = if (data.uiCompatModeColors) ThemeColorSource.Wallpaper else ThemeColorSource.System,
+            themePalette = data.uiThemePalette,
             // search (#91): upstream's own settings, which the search UI reads.
             search = SearchState(
                 favorites = data.favoritesEnabled,
@@ -336,9 +343,19 @@ internal class LauncherConfigSettingsImpl(
                 glassWallpaperBlur = mutation.wallpaperBlur ?: glassWallpaperBlur,
                 glassSearchWallpaperBlur = mutation.searchWallpaperBlur ?: glassSearchWallpaperBlur,
                 glassScheme = mutation.scheme ?: glassScheme,
+                glassSpecular = mutation.specular ?: glassSpecular,
+                glassSpecularHeight = mutation.specularHeight ?: glassSpecularHeight,
+                glassChipTintBoost = mutation.chipTintBoost ?: glassChipTintBoost,
+                glassLensBand = mutation.lensBand ?: glassLensBand,
+                glassLensStrength = mutation.lensStrength ?: glassLensStrength,
             )
 
             is ConfigMutation.SetTheme -> copy(
+                uiThemePalette = when (mutation.palette) {
+                    null -> uiThemePalette
+                    ThemePaletteConfig() -> null
+                    else -> mutation.palette
+                },
                 uiColorScheme = when (mutation.mode) {
                     ThemeMode.Light -> ColorScheme.Light
                     ThemeMode.Dark -> ColorScheme.Dark

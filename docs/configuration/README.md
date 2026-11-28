@@ -232,6 +232,8 @@ A change stays on the device, and the report says why, when:
 And a change stays on the device while the file keeps its value, the report
 saying why, when the file cannot name what the device now has:
 - `colors-custom`: a colour scheme a person made ([Appearance](appearance.md));
+- `palette-inactive`: the device has no active palette override, so the file
+  keeps the palette it declares;
 - `shapes-custom`: a shape set a person made ([Appearance](appearance.md));
 - `typography-custom`: a typography a person made ([Appearance](appearance.md));
 - `icons-default`: the launcher's default icons (Lawnicons where installed),

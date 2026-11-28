@@ -228,7 +228,9 @@ fun GlassSurface(
         else -> style.radiusDp.dp
     }
     val info = GlassSurfaceInfo(
-        tintAlpha, style.radiusDp, style.scrimAlpha, pill, lens = true, rim = false, openEdges = openEdges,
+        tintAlpha, style.radiusDp, style.scrimAlpha, pill,
+        lens = style.lensBandDp > 0f && style.lensStrengthDp > 0f,
+        rim = false, openEdges = openEdges,
         lensRadiusDp = lensCorner?.value, layers = layers,
     )
     Box(
@@ -248,15 +250,15 @@ fun GlassSurface(
                 if (style.scrimAlpha > 0f) drawRect(Color.Black.copy(alpha = style.scrimAlpha))
                 // The top-edge specular: a short fade from white to nothing,
                 // only on the card's real top edge.
-                if (GlassEdge.Top in openEdges) return@drawBehind
+                if (GlassEdge.Top in openEdges || style.specular == 0f || style.specularHeight == 0f) return@drawBehind
                 // Capped against the surface as well as in dp. 24 dp is a
                 // sliver on a card and three quarters of a 32 dp chip, where
                 // it stopped reading as a lit edge and became a gradient
                 // painted over the whole pill.
-                val height = minOf(size.height * SpecularMaxFraction, SpecularHeight.toPx())
+                val height = minOf(size.height * style.specularHeight, SpecularHeight.toPx())
                 drawRect(
                     brush = Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = SpecularAlpha),
+                        0f to Color.White.copy(alpha = style.specular),
                         1f to Color.Transparent,
                         startY = 0f,
                         endY = height,
@@ -294,13 +296,6 @@ fun GlassSurface(
 
 private val SpecularHeight = 24.dp
 
-/**
- * The most of a surface's height the specular may cover. Light catches an
- * edge; past about a quarter it stops being an edge and becomes a wash, which
- * is what a 24 dp fade did to a 32 dp chip.
- */
-private const val SpecularMaxFraction = 0.25f
-private const val SpecularAlpha = 0.18f
 internal val RimBrush = Brush.sweepGradient(
     colorStops = GlassLook.RimStops.map { (at, alpha) -> at to Color.White.copy(alpha = alpha) }.toTypedArray(),
 )

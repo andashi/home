@@ -1,5 +1,8 @@
 package de.mm20.launcher2.config
 
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
 /**
  * The contract's limits live here as named constants and patterns, never as
  * literals in a check, so that everything that states them - this validator,
@@ -36,6 +39,9 @@ object ConfigValidator {
      */
     const val MaxGlassFloor = 1f
     const val MaxGlassRadius = 64f
+    const val MaxGlassFraction = 1f
+    const val MaxGlassLensDistance = 64f
+    internal val paletteColorRegex = Regex("^#[0-9A-Fa-f]{6}$")
     const val MaxPackageNameLength = 256
     const val MaxFavorites = 64
     /** `apps` (#3 slice 4): past any phone's app count, well short of a denial of service. */
@@ -191,6 +197,15 @@ object ConfigValidator {
             validateGlass(glass.tint, MinGlass, MaxGlassTint, "appearance.glass.tint", "", diagnostics)
             validateGlass(glass.radius, MinGlass, MaxGlassRadius, "appearance.glass.radius", "dp", diagnostics)
             validateGlass(glass.floor, MinGlass, MaxGlassFloor, "appearance.glass.floor", "", diagnostics)
+            validateGlass(glass.specular, MinGlass, MaxGlassFraction, "appearance.glass.specular", "", diagnostics)
+            validateGlass(glass.specularHeight, MinGlass, MaxGlassFraction, "appearance.glass.specularHeight", "", diagnostics)
+            validateGlass(glass.chipTintBoost, MinGlass, MaxGlassFraction, "appearance.glass.chipTintBoost", "", diagnostics)
+            validateGlass(glass.lensBand, MinGlass, MaxGlassLensDistance, "appearance.glass.lensBand", "dp", diagnostics)
+            validateGlass(glass.lensStrength, MinGlass, MaxGlassLensDistance, "appearance.glass.lensStrength", "dp", diagnostics)
+        }
+        config.appearance?.theme?.palette?.let { palette ->
+            validatePaletteRoles(palette.light, "light", diagnostics)
+            validatePaletteRoles(palette.dark, "dark", diagnostics)
         }
 
         config.appearance?.wallpaper?.image?.let { image ->
@@ -480,6 +495,20 @@ object ConfigValidator {
                 path,
                 "Glass $field must be between ${min.plain()} and ${max.plain()}$unit, got $value",
             )
+        }
+    }
+
+    private fun validatePaletteRoles(roles: ThemePaletteRoles?, variant: String, out: MutableList<Diagnostic>) {
+        if (roles == null) return
+        val colors = ConfigParser.json.encodeToJsonElement(ThemePaletteRoles.serializer(), roles).jsonObject
+        for ((role, color) in colors) {
+            if (!paletteColorRegex.matches(color.jsonPrimitive.content)) {
+                out += Diagnostic(
+                    DiagnosticCode.InvalidPalette,
+                    "appearance.theme.palette.$variant.$role",
+                    "Theme palette colors must be written as #RRGGBB",
+                )
+            }
         }
     }
 

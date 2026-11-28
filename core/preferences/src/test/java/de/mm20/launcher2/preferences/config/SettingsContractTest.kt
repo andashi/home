@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import de.mm20.launcher2.config.ConfigParser
 import de.mm20.launcher2.config.LauncherConfig
+import de.mm20.launcher2.config.ThemePaletteConfig
+import de.mm20.launcher2.config.ThemePaletteRoles
 import de.mm20.launcher2.config.toLauncherConfig
 import de.mm20.launcher2.preferences.GestureAction
 import de.mm20.launcher2.preferences.LauncherDataStore
@@ -101,8 +103,14 @@ class SettingsContractTest {
             "glassWallpaperBlur" to State.Key("appearance.glass.wallpaperBlur"),
             "glassSearchWallpaperBlur" to State.Key("appearance.glass.searchWallpaperBlur"),
             "glassScheme" to State.Key("appearance.glass.scheme"),
+            "glassSpecular" to State.Key("appearance.glass.specular"),
+            "glassSpecularHeight" to State.Key("appearance.glass.specularHeight"),
+            "glassChipTintBoost" to State.Key("appearance.glass.chipTintBoost"),
+            "glassLensBand" to State.Key("appearance.glass.lensBand"),
+            "glassLensStrength" to State.Key("appearance.glass.lensStrength"),
             "uiTypographyId" to State.Key("appearance.theme.typography"),
             "uiCompatModeColors" to State.Key("appearance.theme.colorSource"),
+            "uiThemePalette" to State.Key("appearance.theme.palette"),
             "uiOrientation" to State.Key("home.lockRotation"),
             "wallpaperDim" to State.Key("appearance.dimWallpaper"),
             "homeScreenWidgets" to State.Key("home.widgets.enabled"),
@@ -223,7 +231,8 @@ class SettingsContractTest {
 
     /** The config as the device reads it back, flattened to dotted leaf paths. */
     private fun flatten(element: JsonElement, prefix: String = "", out: MutableMap<String, JsonElement> = mutableMapOf()): Map<String, JsonElement> {
-        if (element is JsonObject) {
+        // A palette is applied as a whole, so attribute its roles to the one settings field.
+        if (element is JsonObject && prefix != "appearance.theme.palette") {
             for ((key, value) in element) flatten(value, if (prefix.isEmpty()) key else "$prefix.$key", out)
         } else {
             out[prefix] = element
@@ -249,6 +258,8 @@ class SettingsContractTest {
             type == String::class.java -> listOf(null, "", default, "org.example.other")
             Set::class.java.isAssignableFrom(type) -> listOf(emptySet<Any>(), default, setOf("org.example.other"))
             List::class.java.isAssignableFrom(type) -> listOf(emptyList<Any>(), default)
+            type == ThemePaletteConfig::class.java ->
+                listOf(null, ThemePaletteConfig(dark = ThemePaletteRoles(surface = "#21191F")))
             type == GestureAction::class.java ->
                 // Its objects are nested in it; permittedSubclasses is not emitted for this target.
                 type.declaredClasses.filter { type.isAssignableFrom(it) }
