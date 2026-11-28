@@ -1126,7 +1126,9 @@ internal fun LauncherScaffold(
         val searchBarHeight by animateDpAsState(
             if (state.isSearchBarHidden) 0.dp
             else if (searchActions.isEmpty()) 56.dp
-            else 104.dp
+            // The bar plus the action row under it, which is 56 rather than
+            // 48 since its chips carry a 48 dp touch target (SearchBarActions).
+            else 112.dp
         )
 
         val isFilterBarVisible =
