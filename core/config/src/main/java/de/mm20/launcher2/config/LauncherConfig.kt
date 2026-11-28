@@ -510,19 +510,27 @@ object GlassDefaults {
      * 1.00:1 - text in the colour of its own background. #249 had already
      * found this and fixed one branch of the decision; this is the other.
      *
-     * The look survives because it never rested on see-through: the 24 dp
-     * blur and the rim carry it, and `1 - Floor` of the blurred wallpaper
-     * still reaches the surface.
-     *
-     * **0.76 is the measured minimum, and this is deliberately not it.**
+     * **This is the measured minimum, on purpose, and it has no margin.**
      * Swept against GlassOverlayFloorTest's 209,952 pairs: 0.70 leaves 746 of
      * them under 4.5:1, 0.72 leaves 242, 0.74 leaves 62, and 0.76 is the
-     * first value where none is left. A default sitting on its own threshold
-     * is one that the next harmless change to a colour scheme pushes under,
-     * with nothing to say so. The margin is the point: do not trade it for
-     * look without re-running that sweep.
+     * first value where none is left.
+     *
+     * It was 0.92 first, for exactly the margin this gives up. The ground is
+     * at odds with what this launcher's glass is meant to be - a material you
+     * see through, taking its colour from what lies behind it - so every
+     * hundredth of it is paid for in the look, and the lightest value that
+     * can still be defended is the right one to ship.
+     *
+     * Sitting on a threshold is only safe while something watches it: the
+     * sweep is a gate, not a note. **Re-run it after any change to the colour
+     * schemes**, because a default here cannot absorb one.
+     *
+     * The way out is not a smaller number. While the text colour comes from
+     * one platform bit for the whole wallpaper, a ground is the only thing
+     * holding legibility up. Choose colour per surface from the pixels behind
+     * it and the ground can fall much further, with the measurement intact.
      */
-    const val Floor = 0.92f
+    const val Floor = 0.76f
     val Contrast = GlassContrast.Medium
     const val WallpaperBlur = true
 

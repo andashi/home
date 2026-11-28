@@ -49,6 +49,10 @@ fun KeyboardFilterBar(
             .height(50.dp),
         shape = RectangleShape,
         lensRadius = 0.dp,
+        // The words here are on the chips, which carry their own ground. The
+        // bar behind them reads nothing, and a ground across the whole width
+        // turned it into a black band over the keyboard.
+        carriesText = false,
     ) {
         Row(
             modifier = Modifier

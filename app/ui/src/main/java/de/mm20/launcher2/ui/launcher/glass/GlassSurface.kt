@@ -109,8 +109,17 @@ internal fun glassLayers(
     floorAlpha: Float,
     overlay: Boolean,
     backdrop: Boolean,
+    carriesText: Boolean,
 ): GlassLayers {
-    val alpha = if (overlay && !backdrop) 1f else floorAlpha
+    // The ground exists so text does not have to be read against a photograph.
+    // A surface with no text of its own has nothing to protect and pays the
+    // whole cost - an app icon's chip is the most visible glass in the
+    // launcher, and a ground turns it from glass into a tile.
+    val alpha = when {
+        overlay && !backdrop -> 1f
+        !carriesText -> 0f
+        else -> floorAlpha
+    }
     return GlassLayers(
         // At 0 there is no ground at all, which is the behaviour before #266
         // and what `appearance.glass.floor: 0` asks for. Null rather than a
@@ -158,6 +167,16 @@ fun GlassSurface(
      * opaque floor, so its text reads whatever lies under it (#249).
      */
     overlay: Boolean = false,
+    /**
+     * Whether anything on this surface is read. False only where the content
+     * is a picture: an app icon's chip holds a bitmap and its label sits
+     * outside it, so the ground that keeps text off the wallpaper (#266) buys
+     * nothing there and costs the look the glass exists for.
+     *
+     * It is phrased as the fact rather than as "no ground", so that whoever
+     * puts a word on such a surface meets a flag that has become untrue.
+     */
+    carriesText: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val style = LocalGlassStyle.current
@@ -176,6 +195,7 @@ fun GlassSurface(
         floorAlpha = style.floor,
         overlay = overlay,
         backdrop = LocalGlassBackdrop.current != null,
+        carriesText = carriesText,
     )
     // The lens follows the real outline: the glass radius, the pill, or a
     // custom shape's own radius; only the icon chip's squircle - and a
@@ -209,7 +229,11 @@ fun GlassSurface(
                 // The top-edge specular: a short fade from white to nothing,
                 // only on the card's real top edge.
                 if (GlassEdge.Top in openEdges) return@drawBehind
-                val height = minOf(size.height, SpecularHeight.toPx())
+                // Capped against the surface as well as in dp. 24 dp is a
+                // sliver on a card and three quarters of a 32 dp chip, where
+                // it stopped reading as a lit edge and became a gradient
+                // painted over the whole pill.
+                val height = minOf(size.height * SpecularMaxFraction, SpecularHeight.toPx())
                 drawRect(
                     brush = Brush.verticalGradient(
                         0f to Color.White.copy(alpha = SpecularAlpha),
@@ -258,6 +282,13 @@ fun GlassSurface(
 }
 
 private val SpecularHeight = 24.dp
+
+/**
+ * The most of a surface's height the specular may cover. Light catches an
+ * edge; past about a quarter it stops being an edge and becomes a wash, which
+ * is what a 24 dp fade did to a 32 dp chip.
+ */
+private const val SpecularMaxFraction = 0.25f
 private const val SpecularAlpha = 0.18f
 internal val RimBrush = Brush.sweepGradient(
     colorStops = GlassLook.RimStops.map { (at, alpha) -> at to Color.White.copy(alpha = alpha) }.toTypedArray(),

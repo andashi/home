@@ -228,6 +228,35 @@ class GlassOverlayFloorTest {
     }
 
     @Test
+    fun `a surface with no text keeps the wallpaper`() {
+        // The ground is there so text is not read against a photograph. An
+        // app icon's chip holds a bitmap and wears its label outside itself,
+        // so it has nothing to protect and pays the whole cost: a ground
+        // turns the most visible glass in the launcher into a tile.
+        val schemes = cases.first().schemes
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLauncherColorSchemes provides schemes) {
+                MaterialTheme(colorScheme = schemes.theme) {
+                    Column {
+                        GlassSurface(Modifier.size(4.dp).testTag("chip"), carriesText = false) {}
+                        GlassSurface(Modifier.size(4.dp).testTag("card")) {}
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertNull("a chip paints no ground", infoOf(hasTestTag("chip")).layers.floor)
+        // Control: the same surface that does carry text still gets one, so
+        // this is about the content and not about surfaces in general.
+        assertEquals(
+            GlassDefaults.Floor,
+            infoOf(hasTestTag("card")).layers.floor!!.alpha,
+            1f / 255f,
+        )
+    }
+
+    @Test
     fun `the overlays ask for an opaque ground, a card for the configured one`() {
         val schemes = cases.first().schemes
         composeRule.setContent {

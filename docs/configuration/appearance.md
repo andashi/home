@@ -17,7 +17,7 @@ short specular at the top edge.
 {
   "schemaVersion": 2,
   "appearance": {
-    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.92, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
+    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.76, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
   }
 }
 ```
@@ -30,7 +30,7 @@ device has.
 | `appearance.glass.blur` | How soft the wallpaper behind glass is, in dp. `0` is tint only | 0–64 | 24 |
 | `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.12 |
 | `appearance.glass.radius` | Corner radius of cards, the dock and the search bar while open, in dp | 0–64 | 28 |
-| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone | 0–1 | 0.92 |
+| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone | 0–1 | 0.76 |
 | `appearance.glass.contrast` | `low`, `medium` or `high`. Scales blur and tint; `high` adds a dark scrim behind text and glyphs | enum | `medium` |
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
 | `appearance.glass.searchWallpaperBlur` | While search is open, the background behind it is the blurred wallpaper, whatever `wallpaperBlur` says | boolean | `true` |

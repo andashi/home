@@ -421,7 +421,7 @@ EFFECTIVE_FILTER='
   .schemaVersion == 2
   and .icons.themed == true
   and .icons.enforceThemed == true
-  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.92,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false}
+  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.76,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false}
   and .appearance.theme == {"mode":"dark","colors":"high-contrast","shapes":"extra-round","typography":"serif","colorSource":"wallpaper"}
   and (.appearance | has("transparency") | not)
   and (.search | del(.actions)) == {"favorites":false,"allApps":true,"layout":"list","labels":true,"contacts":false,"shortcuts":true,"filterBar":true,"openKeyboard":true,"launchOnEnter":true,"reversed":true,"hiddenItemsButton":false,"barPosition":"bottom","listIcons":true,"appDetails":true,"contactsCallOnTap":false,"frequentlyUsed":true,"frequentlyUsedRows":1,"favoritesEditButton":true,"compactTags":false,"transliterator":"auto","defaultFilter":["apps","shortcuts","contacts"],"filterBarItems":["apps","shortcuts","contacts","hidden"],"shortcutsExcluded":[]}

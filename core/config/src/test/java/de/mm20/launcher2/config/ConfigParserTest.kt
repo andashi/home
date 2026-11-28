@@ -776,7 +776,11 @@ class ConfigParserTest {
         assertEquals(SearchBarPosition.Bottom, config.home?.searchBar?.position)
         assertEquals(true, config.home?.widgets?.enabled)
         assertEquals(
-            GlassConfig(24f, 0.12f, 28f, 0.92f, GlassContrast.Medium, wallpaperBlur = true, searchWallpaperBlur = true),
+            // Written out rather than read from GlassDefaults: this pins the
+            // ADR's example against the parser, and a test that asks the
+            // production constant what the production constant is would
+            // agree with any value the document happened to carry.
+            GlassConfig(24f, 0.12f, 28f, 0.76f, GlassContrast.Medium, wallpaperBlur = true, searchWallpaperBlur = true),
             config.appearance?.glass,
         )
         assertEquals(true, config.home?.grid?.labels)

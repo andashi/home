@@ -116,7 +116,7 @@ leaves them out again while they have their default (ADR 0003 section 5).
 
   "appearance": {
     // The glass surfaces (ADR 0004); these are the defaults, see "Glass" below.
-    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.92, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true },
+    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.76, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true },
     "wallpaper": {
       // Uploaded beforehand to
       // content://<applicationId>.config-ingest/wallpapers/zone.jpg
@@ -234,7 +234,7 @@ served back (#73, #74) and are applied since the surfaces draw them (#75).
 ### Glass (ADR 0004, #24)
 
 ```jsonc
-"appearance": { "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.92, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true } },
+"appearance": { "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.76, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true } },
 "home":       { "grid": { "labels": true } }
 ```
 

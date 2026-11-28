@@ -293,6 +293,8 @@ private fun ClearLauncherIcon(
             modifier = Modifier.fillMaxSize(),
             shape = SquircleShape,
             tintBoost = GlassLook.ChipTintBoost,
+            // A bitmap; the label sits outside this chip.
+            carriesText = false,
         ) {
             Box(
                 modifier = Modifier
