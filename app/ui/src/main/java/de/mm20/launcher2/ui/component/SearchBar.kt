@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardActionScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -142,11 +143,15 @@ fun SearchBar(
             // ground the glass had picked by the wallpaper, and wherever the
             // two disagreed the bar was unreadable (#266).
             CompositionLocalProvider(LocalGlassPrefersDarkContent provides darkColors) {
-                // A pill while it is a bar; with search open it grows a column
-                // of actions and keeps the glass radius instead.
+                // One shape for every height: corners of half a row are a
+                // pill while the bar is one row, and stay those corners when
+                // a row of actions grows under it. Choosing pill by level
+                // made the ends half-circles of the grown bar, because typing
+                // leaves the bar raised, not active (SearchBarShapeTest).
                 GlassSurface(
                     modifier = modifier.alpha(opacity),
-                    pill = level != SearchBarLevel.Active,
+                    shape = SearchBarDefaults.Shape,
+                    lensRadius = SearchBarDefaults.CornerRadius,
                     content = inner,
                 )
             }
@@ -257,6 +262,14 @@ object SearchBarDefaults {
 
     /** What a Material icon button already keeps between its edge and its glyph. */
     val IconButtonGlyphInset = 12.dp
+
+    /**
+     * Half the bar's 48 dp row: a pill while the bar is one row, the same
+     * corners when it grows. [ContentInset] keeps every item clear of them.
+     */
+    val CornerRadius = 24.dp
+
+    val Shape = RoundedCornerShape(CornerRadius)
 }
 
 enum class SearchBarLevel: Comparable<SearchBarLevel> {

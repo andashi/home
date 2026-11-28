@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.ui.launcher.glass.GlassSurfaceKey
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,12 +34,13 @@ class SearchBarGlassTest {
     }
 
     @Test
-    fun `the glass search bar is a glass pill`() {
+    fun `the glass search bar is glass`() {
+        // Its shape - a pill while one row, the same corners when it grows -
+        // is read from the pixels in SearchBarShapeTest; the pill flag no
+        // longer describes it, because the bar is not a pill at every height.
         show(glass = true)
 
-        val info = composeRule.onNode(SemanticsMatcher.keyIsDefined(GlassSurfaceKey))
-            .fetchSemanticsNode().config[GlassSurfaceKey]
-        assertEquals(true, info.pill)
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(GlassSurfaceKey)).assertExists()
     }
 
     @Test
