@@ -12,7 +12,14 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.advanceUntilIdle
 import org.junit.Assert.assertEquals
@@ -132,5 +139,42 @@ class SearchCompleteTest {
         advanceUntilIdle()
         assertEquals(true, seen.lastOrNull()?.complete)
         job.cancel()
+    }
+
+    @Test
+    fun `complete never arrives without every category's answer, even concurrently`() = runBlocking {
+        // The three categories answer on a multi-threaded dispatcher at the
+        // same moment. With no previous results a category that has not
+        // answered is null, so "complete" with a null list is exactly the
+        // race this guards: one category declaring the search complete
+        // between another's bookkeeping and its results. Results and
+        // answers move in one update, so it cannot happen by construction;
+        // marking every category answered on the first answer breaks that
+        // and reddens this case.
+        repeat(200) { round ->
+            val apps = HeldRepository<Application>()
+            val shortcuts = HeldRepository<AppShortcut>()
+            val contacts = HeldRepository<Contact>()
+            val service = SearchServiceImpl(
+                apps, shortcuts, contacts, actions, attributes, ProfileManager(context, permissions),
+            )
+            val bad = mutableListOf<SearchResults>()
+            withContext(Dispatchers.Default) {
+                val job = launch {
+                    service.search("q", SearchFilters(), null).collect {
+                        if (it.complete && (it.apps == null || it.shortcuts == null || it.contacts == null)) bad += it
+                        if (it.complete) cancel()
+                    }
+                }
+                delay(5)
+                listOf(
+                    launch { apps.answers.emit(emptyList()) },
+                    launch { shortcuts.answers.emit(emptyList()) },
+                    launch { contacts.answers.emit(emptyList()) },
+                ).joinAll()
+                withTimeout(5_000) { job.join() }
+            }
+            assertEquals("round $round: complete without every answer", emptyList<SearchResults>(), bad)
+        }
     }
 }
