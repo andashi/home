@@ -260,11 +260,12 @@ warning and nothing changes.
 Two named looks ship as files beside this page, each a complete
 `appearance.glass` section to apply as it is:
 
-- [`looks/andashi.json`](looks/andashi.json) - the default: a ground under
-  every surface that carries text, legible over any wallpaper.
-- [`looks/andashi-hell.json`](looks/andashi-hell.json) - the see-through look
-  of the earlier releases: no ground, a stronger tint. Legible on the
-  wallpaper it was measured on, not on every wallpaper.
+- [`looks/andashi-hell.json`](looks/andashi-hell.json) - the default: no
+  ground, tint 0.22, the wallpaper shows through. Legible on the wallpaper it
+  was chosen on, not on every wallpaper.
+- [`looks/andashi.json`](looks/andashi.json) - the grounded look: a ground of
+  0.76 under every surface that carries text, legible over any wallpaper. The
+  one to configure when text on the default disappears into a wallpaper.
 
 Each names the HeliBoard theme that matches it; the keyboard is configured in
 HeliBoard, not here.
