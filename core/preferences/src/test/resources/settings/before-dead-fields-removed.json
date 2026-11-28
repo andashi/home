@@ -10,6 +10,7 @@
   "glassContrast": "medium",
   "glassWallpaperBlur": true,
   "glassSearchWallpaperBlur": true,
+  "glassScheme": "wallpaper",
   "uiTypographyId": "00000000-0000-0000-0000-000000000000",
   "uiCompatModeColors": false,
   "uiBaseLayout": "Pager",

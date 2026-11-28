@@ -18,6 +18,7 @@ data class ConfigState(
     val glassContrast: GlassContrast = GlassDefaults.Contrast,
     val glassWallpaperBlur: Boolean = GlassDefaults.WallpaperBlur,
     val glassSearchWallpaperBlur: Boolean = GlassDefaults.SearchWallpaperBlur,
+    val glassScheme: GlassScheme = GlassDefaults.Scheme,
     /** `appearance.theme.mode` (#3 slice 3). */
     val themeMode: ThemeMode = ThemeMode.System,
     /**
@@ -156,6 +157,7 @@ sealed class ConfigMutation {
         val contrast: GlassContrast? = null,
         val wallpaperBlur: Boolean? = null,
         val searchWallpaperBlur: Boolean? = null,
+        val scheme: GlassScheme? = null,
     ) : ConfigMutation() {
         override val section = "appearance.glass"
     }
@@ -322,8 +324,9 @@ object ConfigDiffer {
             val contrast = glass.contrast?.takeIf { it != current.glassContrast }
             val wallpaperBlur = glass.wallpaperBlur?.takeIf { it != current.glassWallpaperBlur }
             val searchWallpaperBlur = glass.searchWallpaperBlur?.takeIf { it != current.glassSearchWallpaperBlur }
+            val scheme = glass.scheme?.takeIf { it != current.glassScheme }
             if (blur != null || tint != null || radius != null || floor != null || contrast != null ||
-                wallpaperBlur != null || searchWallpaperBlur != null
+                wallpaperBlur != null || searchWallpaperBlur != null || scheme != null
             ) {
                 mutations += ConfigMutation.SetGlass(
                     blur = blur,
@@ -333,6 +336,7 @@ object ConfigDiffer {
                     contrast = contrast,
                     wallpaperBlur = wallpaperBlur,
                     searchWallpaperBlur = searchWallpaperBlur,
+                    scheme = scheme,
                 )
             }
         }

@@ -1,6 +1,7 @@
 package de.mm20.launcher2.preferences.ui
 
 import de.mm20.launcher2.config.GlassContrast
+import de.mm20.launcher2.config.GlassScheme
 
 import de.mm20.launcher2.preferences.ColorScheme
 import de.mm20.launcher2.preferences.GestureAction
@@ -288,7 +289,7 @@ class UiSettings internal constructor(
         get() = launcherDataStore.data.map {
             GlassSettings(
                 it.glassBlur, it.glassTint, it.glassRadius, it.glassFloor, it.glassContrast,
-                it.glassWallpaperBlur, it.glassSearchWallpaperBlur,
+                it.glassWallpaperBlur, it.glassSearchWallpaperBlur, it.glassScheme,
             )
         }.distinctUntilChanged()
 
@@ -324,4 +325,6 @@ data class GlassSettings(
     val wallpaperBlur: Boolean = true,
     /** `appearance.glass.searchWallpaperBlur`: behind search, whatever [wallpaperBlur] says (#91). */
     val searchWallpaperBlur: Boolean = true,
+    /** `appearance.glass.scheme`: which scheme glass is painted in. */
+    val scheme: GlassScheme = GlassScheme.Wallpaper,
 )

@@ -1,0 +1,18 @@
+// Andashi Hell - the see-through look of the earlier releases: no ground, a
+// stronger tint, the wallpaper shows through. Measured on the synthwave
+// wallpaper at 7.4:1 to 13.5:1; over ALL colour schemes only 43.8 % of text
+// pairs clear 4.5:1, so it is a look for a wallpaper you know, not a default.
+// Keyboard: HeliBoard theme "Andashi Hell".
+{
+  "schemaVersion": 2,
+  "appearance": {
+    "glass": {
+      "blur": 24,
+      "tint": 0.22,
+      "radius": 28,
+      "floor": 0,
+      "contrast": "medium",
+      "scheme": "wallpaper"
+    }
+  }
+}

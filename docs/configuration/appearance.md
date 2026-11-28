@@ -34,6 +34,7 @@ device has.
 | `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone | 0–1 | 0.76 |
 | `appearance.glass.contrast` | `low`, `medium` or `high`. Scales blur and tint; `high` adds a dark scrim behind text and glyphs | enum | `medium` |
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
+| `appearance.glass.scheme` | Which of the launcher's two colour schemes glass is painted in, ground and text together. `wallpaper` picks by the wallpaper's brightness; `light` and `dark` pin a look. Text with no glass under it (app labels, transparent widgets) keeps following the wallpaper | enum `wallpaper` / `light` / `dark` | `wallpaper` |
 | `appearance.glass.searchWallpaperBlur` | While search is open, the background behind it is the blurred wallpaper, whatever `wallpaperBlur` says | boolean | `true` |
 
 A value out of range is an `invalid-glass` error and the file is not applied.
@@ -253,3 +254,17 @@ bars show light icons whatever `icons` says ([Dimming](#dimming)).
 `appearance.transparency` was the upstream transparency scheme. It is
 replaced by `appearance.glass`. A file that still has it gets an `inert-key`
 warning and nothing changes.
+
+## Looks
+
+Two named looks ship as files beside this page, each a complete
+`appearance.glass` section to apply as it is:
+
+- [`looks/andashi.json`](looks/andashi.json) - the default: a ground under
+  every surface that carries text, legible over any wallpaper.
+- [`looks/andashi-hell.json`](looks/andashi-hell.json) - the see-through look
+  of the earlier releases: no ground, a stronger tint. Legible on the
+  wallpaper it was measured on, not on every wallpaper.
+
+Each names the HeliBoard theme that matches it; the keyboard is configured in
+HeliBoard, not here.

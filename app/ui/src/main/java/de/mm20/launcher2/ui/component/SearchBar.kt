@@ -46,7 +46,7 @@ import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.layout.BottomReversed
 import de.mm20.launcher2.ui.launcher.glass.GlassSurface
-import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
+import de.mm20.launcher2.ui.locals.LocalGlassPrefersDarkContent
 
 @Composable
 fun SearchBar(
@@ -141,7 +141,7 @@ fun SearchBar(
             // and text together. It used to recolour only the text, over a
             // ground the glass had picked by the wallpaper, and wherever the
             // two disagreed the bar was unreadable (#266).
-            CompositionLocalProvider(LocalPreferDarkContentOverWallpaper provides darkColors) {
+            CompositionLocalProvider(LocalGlassPrefersDarkContent provides darkColors) {
                 // A pill while it is a bar; with search open it grows a column
                 // of actions and keeps the glass radius instead.
                 GlassSurface(

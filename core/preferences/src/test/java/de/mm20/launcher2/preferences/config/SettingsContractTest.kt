@@ -100,6 +100,7 @@ class SettingsContractTest {
             "glassContrast" to State.Key("appearance.glass.contrast"),
             "glassWallpaperBlur" to State.Key("appearance.glass.wallpaperBlur"),
             "glassSearchWallpaperBlur" to State.Key("appearance.glass.searchWallpaperBlur"),
+            "glassScheme" to State.Key("appearance.glass.scheme"),
             "uiTypographyId" to State.Key("appearance.theme.typography"),
             "uiCompatModeColors" to State.Key("appearance.theme.colorSource"),
             "uiOrientation" to State.Key("home.lockRotation"),

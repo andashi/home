@@ -25,7 +25,8 @@
       "floor": 0.75,
       "contrast": "high",
       "wallpaperBlur": false,
-      "searchWallpaperBlur": false
+      "searchWallpaperBlur": false,
+      "scheme": "dark"
     },
     "wallpaper": {
       "image": "zone.jpg",

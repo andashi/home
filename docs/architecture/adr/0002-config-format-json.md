@@ -244,6 +244,7 @@ served back (#73, #74) and are applied since the surfaces draw them (#75).
 | `appearance.glass.tint` | alpha of the zone's Monet surface color over the backdrop | 0..1 | 0.12 (0.35 before #82) |
 | `appearance.glass.radius` | corner radius of every glass surface, dp | 0..64 | 28 |
 | `appearance.glass.contrast` | `low` / `medium` / `high`: scales blur and tint, `high` adds a text scrim | enum | `medium` |
+| `appearance.glass.scheme` | `wallpaper` / `light` / `dark`: the scheme glass is painted in, ground and text together; text with no glass under it keeps following the wallpaper | enum | `wallpaper` |
 | `appearance.glass.wallpaperBlur` | the home background is the blurred backdrop, not the sharp wallpaper (#82) | boolean | `true` |
 | `appearance.glass.searchWallpaperBlur` | the background behind search is the blurred backdrop, whatever `wallpaperBlur` says; search is an overlay (#91) | boolean | `true` |
 | `home.grid.labels` | labels under grid items; never on the dock | boolean | `true` |

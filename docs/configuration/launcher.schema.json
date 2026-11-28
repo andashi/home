@@ -95,6 +95,14 @@
                         },
                         "searchWallpaperBlur": {
                             "type": "boolean"
+                        },
+                        "scheme": {
+                            "type": "string",
+                            "enum": [
+                                "wallpaper",
+                                "light",
+                                "dark"
+                            ]
                         }
                     },
                     "additionalProperties": false

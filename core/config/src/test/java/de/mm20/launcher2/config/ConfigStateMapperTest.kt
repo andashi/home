@@ -64,7 +64,7 @@ class ConfigStateMapperTest {
             config.icons,
         )
         assertEquals(
-            GlassConfig(16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
+            GlassConfig(16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false, scheme = GlassScheme.Wallpaper),
             config.appearance?.glass,
         )
         assertEquals(false, config.home?.grid?.labels)
@@ -96,7 +96,7 @@ class ConfigStateMapperTest {
         assertEquals(
             GlassConfig(
                 GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor,
-                GlassDefaults.Contrast, GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur,
+                GlassDefaults.Contrast, GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur, GlassDefaults.Scheme,
             ),
             config.appearance?.glass,
         )

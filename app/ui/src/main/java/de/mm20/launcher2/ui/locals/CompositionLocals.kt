@@ -35,3 +35,19 @@ val LocalWindowPosition = compositionLocalOf { 0f }
 val LocalWallpaperColors = compositionLocalOf { WallpaperColors() }
 
 val LocalPreferDarkContentOverWallpaper = compositionLocalOf { false }
+
+/**
+ * Whether GLASS is painted in the light scheme (dark text on a light ground),
+ * as `appearance.glass.scheme` decides. Null means "as the wallpaper", which
+ * is the default and what every caller that provides nothing gets. Kept apart
+ * from [LocalPreferDarkContentOverWallpaper] on purpose: text with no glass
+ * under it sits on the wallpaper and must keep following the wallpaper, so a
+ * pinned look cannot be one bit for both.
+ */
+val LocalGlassPrefersDarkContent = compositionLocalOf<Boolean?> { null }
+
+/** The glass scheme in effect: pinned by config, else the wallpaper's. */
+val glassPrefersDarkContent: Boolean
+    @androidx.compose.runtime.Composable
+    @androidx.compose.runtime.ReadOnlyComposable
+    get() = LocalGlassPrefersDarkContent.current ?: LocalPreferDarkContentOverWallpaper.current

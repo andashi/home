@@ -37,7 +37,7 @@ import de.mm20.launcher2.glass.GlassInputs
 import de.mm20.launcher2.glass.GlassLook
 import de.mm20.launcher2.glass.GlassStyle
 import de.mm20.launcher2.glass.ResolvedGlass
-import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
+import de.mm20.launcher2.ui.locals.glassPrefersDarkContent
 import de.mm20.launcher2.ui.theme.LocalLauncherColorSchemes
 
 /**
@@ -206,7 +206,7 @@ fun GlassSurface(
     // through it, the rule the home grid and the resting search bar already
     // follow. The theme's scheme was illegible whenever theme and wallpaper
     // disagreed in brightness: 1.02 to 1.51:1 in search (#242).
-    val onGlass = schemes?.let { if (LocalPreferDarkContentOverWallpaper.current) it.light else it.dark }
+    val onGlass = schemes?.let { if (glassPrefersDarkContent) it.light else it.dark }
         ?: MaterialTheme.colorScheme
     val layers = glassLayers(
         onGlass = onGlass,

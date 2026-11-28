@@ -72,6 +72,7 @@ fun ConfigState.toLauncherConfig(): LauncherConfig {
                 contrast = glassContrast,
                 wallpaperBlur = glassWallpaperBlur,
                 searchWallpaperBlur = glassSearchWallpaperBlur,
+                scheme = glassScheme,
             ),
             // Only while a managed wallpaper is in effect; a generated config
             // without the key must compare equal to the read-back.

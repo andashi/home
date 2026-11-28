@@ -414,7 +414,27 @@ data class GlassConfig(
     val contrast: GlassContrast? = null,
     val wallpaperBlur: Boolean? = null,
     val searchWallpaperBlur: Boolean? = null,
+    /**
+     * Which of the launcher's two schemes glass is painted in, ground and
+     * text together. [GlassScheme.Wallpaper] - the default - picks by the
+     * wallpaper's brightness, as before; the other two pin a look. Text that
+     * sits straight on the wallpaper, with no glass under it, keeps following
+     * the wallpaper either way.
+     */
+    val scheme: GlassScheme? = null,
 )
+
+@Serializable(with = GlassSchemeSerializer::class)
+enum class GlassScheme {
+    @SerialName("wallpaper")
+    Wallpaper,
+
+    @SerialName("light")
+    Light,
+
+    @SerialName("dark")
+    Dark,
+}
 
 @Serializable(with = GlassContrastSerializer::class)
 enum class GlassContrast {
@@ -475,6 +495,10 @@ internal object GlassContrastSerializer : FieldEnumSerializer<GlassContrast>(
     "de.mm20.launcher2.config.GlassContrast", "appearance.glass.contrast", GlassContrast.entries,
 )
 
+internal object GlassSchemeSerializer : FieldEnumSerializer<GlassScheme>(
+    "de.mm20.launcher2.config.GlassScheme", "appearance.glass.scheme", GlassScheme.entries,
+)
+
 internal object ThemeModeSerializer : FieldEnumSerializer<ThemeMode>(
     "de.mm20.launcher2.config.ThemeMode", "appearance.theme.mode", ThemeMode.entries,
 )
@@ -532,6 +556,7 @@ object GlassDefaults {
      */
     const val Floor = 0.76f
     val Contrast = GlassContrast.Medium
+    val Scheme = GlassScheme.Wallpaper
     const val WallpaperBlur = true
 
     /**
