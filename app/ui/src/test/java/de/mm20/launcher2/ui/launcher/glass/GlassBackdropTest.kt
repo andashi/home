@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.glass
 
+import de.mm20.launcher2.config.GlassDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -60,7 +61,7 @@ class GlassBackdropTest {
     }
 
     private val source = FakeSource()
-    private val glass = MutableStateFlow(GlassInputs(24f, 0.35f, 28f, Contrast.Medium))
+    private val glass = MutableStateFlow(GlassInputs(24f, 0.35f, 28f, GlassDefaults.Floor, Contrast.Medium))
     private var renders = 0
     private val controller = GlassBackdropController(
         source,

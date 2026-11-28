@@ -5,12 +5,14 @@ import org.junit.Test
 
 class GlassStyleTest {
 
-    private fun resolve(contrast: Contrast, tint: Float = 0.35f, blur: Float = 24f) =
-        GlassStyle.resolve(GlassInputs(blurDp = blur, tint = tint, radiusDp = 28f, contrast = contrast))
+    private fun resolve(contrast: Contrast, tint: Float = 0.35f, blur: Float = 24f, floor: Float = 0.92f) =
+        GlassStyle.resolve(
+            GlassInputs(blurDp = blur, tint = tint, radiusDp = 28f, floor = floor, contrast = contrast)
+        )
 
     @Test
     fun `medium is the configured values and no scrim`() {
-        assertEquals(ResolvedGlass(24f, 0.35f, 28f, 0f), resolve(Contrast.Medium))
+        assertEquals(ResolvedGlass(24f, 0.35f, 28f, 0.92f, 0f), resolve(Contrast.Medium))
     }
 
     @Test
@@ -43,5 +45,19 @@ class GlassStyleTest {
     @Test
     fun `the radius is not scaled`() {
         for (c in Contrast.entries) assertEquals(28f, resolve(c).radiusDp)
+    }
+
+    @Test
+    fun `the floor is not scaled by contrast`() {
+        // Contrast asks for more or less of the glass look. The floor is the
+        // bound below which text stops being legible at all, so scaling it
+        // down at Low would hand back the defect it exists to remove (#266).
+        for (c in Contrast.entries) assertEquals(0.92f, resolve(c).floor)
+    }
+
+    @Test
+    fun `the floor stays within 0 and 1`() {
+        assertEquals(1f, resolve(Contrast.Medium, floor = 1.5f).floor)
+        assertEquals(0f, resolve(Contrast.Medium, floor = -0.2f).floor)
     }
 }

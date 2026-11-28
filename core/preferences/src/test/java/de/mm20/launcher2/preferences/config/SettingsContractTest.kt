@@ -96,6 +96,7 @@ class SettingsContractTest {
             "glassBlur" to State.Key("appearance.glass.blur"),
             "glassTint" to State.Key("appearance.glass.tint"),
             "glassRadius" to State.Key("appearance.glass.radius"),
+            "glassFloor" to State.Key("appearance.glass.floor"),
             "glassContrast" to State.Key("appearance.glass.contrast"),
             "glassWallpaperBlur" to State.Key("appearance.glass.wallpaperBlur"),
             "glassSearchWallpaperBlur" to State.Key("appearance.glass.searchWallpaperBlur"),

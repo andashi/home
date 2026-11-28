@@ -384,6 +384,7 @@ internal object ConfigSchema {
         "appearance.glass.blur" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassBlur),
         "appearance.glass.tint" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassTint),
         "appearance.glass.radius" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassRadius),
+        "appearance.glass.floor" to range(ConfigValidator.MinGlass, ConfigValidator.MaxGlassFloor),
         "appearance.wallpaper.image" to pattern(ConfigValidator.imageNameRegex),
         "home.favorites" to maxItems(ConfigValidator.MaxFavorites),
         "home.favorites[].packageName" to packageNameLimits(),

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.search
 
+import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.homegrid.SearchLayout
 import de.mm20.launcher2.homegrid.HomeGridGeometry
 import de.mm20.launcher2.homegrid.FormFactor
@@ -97,7 +98,7 @@ class SearchScreenshotTest {
         val context = LocalContext.current
         val window = LocalWindowInfo.current.containerSize
         val density = LocalDensity.current.density
-        val inputs = GlassInputs(24f, 0.12f, 28f, contrast)
+        val inputs = GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, contrast)
         val backdrop = remember(window) {
             val blurPx = BackdropGeometry.key(
                 BackdropImage("", "mauritius"), WindowInputs(window.width, window.height, density), inputs,

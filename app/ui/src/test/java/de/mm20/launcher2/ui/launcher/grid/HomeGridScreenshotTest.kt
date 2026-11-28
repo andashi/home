@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.grid
 
+import de.mm20.launcher2.config.GlassDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -108,7 +109,7 @@ class HomeGridScreenshotTest {
         // the backdrop maps to surfaces exactly as it does on a device.
         val window = LocalWindowInfo.current.containerSize
         val density = LocalDensity.current.density
-        val inputs = GlassInputs(24f, 0.12f, 28f, contrast)
+        val inputs = GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, contrast)
         val backdrop = remember(window) {
             val blurPx = BackdropGeometry.key(
                 BackdropImage("", "mauritius"),

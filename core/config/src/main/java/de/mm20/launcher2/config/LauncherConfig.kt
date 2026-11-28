@@ -399,12 +399,18 @@ enum class ThemeColorSource { System, Wallpaper }
  * color over the backdrop. [contrast] scales blur and tint rather than
  * switching to another look. Numbers decode as floats so a generator that
  * writes `24.0` does not fail the zone's whole document.
+ *
+ * [floor] is the alpha of the opaque ground painted before the tint, in the
+ * scheme the surface's text already takes. It is what keeps legibility from
+ * depending on the wallpaper (#266); `0` restores the behaviour before that
+ * fix, where whatever showed through decided.
  */
 @Serializable
 data class GlassConfig(
     val blur: Float? = null,
     val tint: Float? = null,
     val radius: Float? = null,
+    val floor: Float? = null,
     val contrast: GlassContrast? = null,
     val wallpaperBlur: Boolean? = null,
     val searchWallpaperBlur: Boolean? = null,
@@ -495,6 +501,28 @@ object GlassDefaults {
     /** Lowered from 0.35 when the frosted look became liquid (#82). */
     const val Tint = 0.12f
     const val Radius = 28f
+
+    /**
+     * `appearance.glass.floor` (#266): the opaque ground a surface paints
+     * before its tint, so the wallpaper contributes at most `1 - Floor` of
+     * what the text is read against. Before it, a surface was its tint alone
+     * and 43.8 % of text/background pairs met 4.5:1, the worst of them at
+     * 1.00:1 - text in the colour of its own background. #249 had already
+     * found this and fixed one branch of the decision; this is the other.
+     *
+     * The look survives because it never rested on see-through: the 24 dp
+     * blur and the rim carry it, and `1 - Floor` of the blurred wallpaper
+     * still reaches the surface.
+     *
+     * **0.76 is the measured minimum, and this is deliberately not it.**
+     * Swept against GlassOverlayFloorTest's 209,952 pairs: 0.70 leaves 746 of
+     * them under 4.5:1, 0.72 leaves 242, 0.74 leaves 62, and 0.76 is the
+     * first value where none is left. A default sitting on its own threshold
+     * is one that the next harmless change to a colour scheme pushes under,
+     * with nothing to say so. The margin is the point: do not trade it for
+     * look without re-running that sweep.
+     */
+    const val Floor = 0.92f
     val Contrast = GlassContrast.Medium
     const val WallpaperBlur = true
 

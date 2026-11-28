@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.grid
 
+import de.mm20.launcher2.config.GlassDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +51,7 @@ class HomeGridGlassTest {
         composeRule.setContent {
             MaterialTheme {
                 CompositionLocalProvider(
-                    LocalGlassStyle provides GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, contrast)),
+                    LocalGlassStyle provides GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, GlassDefaults.Floor, contrast)),
                 ) {
                     ProvideAppWidgetHost {
                         Box(Modifier.size(396.dp, 700.dp)) {

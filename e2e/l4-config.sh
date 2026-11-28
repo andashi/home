@@ -285,7 +285,7 @@ cat > "$CHANGED_CONFIG" <<'EOF'
     "enforceThemed": false,
   },
   "appearance": {
-    "glass": { "blur": 32, "tint": 0.2, "radius": 12, "contrast": "low", "wallpaperBlur": true, "searchWallpaperBlur": true },
+    "glass": { "blur": 32, "tint": 0.2, "radius": 12, "floor": 0.5, "contrast": "low", "wallpaperBlur": true, "searchWallpaperBlur": true },
     "theme": { "mode": "light", "colors": "black-and-white", "shapes": "cut", "typography": "monospace", "colorSource": "system" },
     "systemBars": {
       "statusBar": { "hidden": false, "icons": "light" },
@@ -421,7 +421,7 @@ EFFECTIVE_FILTER='
   .schemaVersion == 2
   and .icons.themed == true
   and .icons.enforceThemed == true
-  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false}
+  and .appearance.glass == {"blur":16.0,"tint":0.5,"radius":20.0,"floor":0.92,"contrast":"high","wallpaperBlur":false,"searchWallpaperBlur":false}
   and .appearance.theme == {"mode":"dark","colors":"high-contrast","shapes":"extra-round","typography":"serif","colorSource":"wallpaper"}
   and (.appearance | has("transparency") | not)
   and (.search | del(.actions)) == {"favorites":false,"allApps":true,"layout":"list","labels":true,"contacts":false,"shortcuts":true,"filterBar":true,"openKeyboard":true,"launchOnEnter":true,"reversed":true,"hiddenItemsButton":false,"barPosition":"bottom","listIcons":true,"appDetails":true,"contactsCallOnTap":false,"frequentlyUsed":true,"frequentlyUsedRows":1,"favoritesEditButton":true,"compactTags":false,"transliterator":"auto","defaultFilter":["apps","shortcuts","contacts"],"filterBarItems":["apps","shortcuts","contacts","hidden"],"shortcutsExcluded":[]}
@@ -443,7 +443,7 @@ CHANGED_FILTER='
   .schemaVersion == 2
   and .icons.themed == false
   and .icons.enforceThemed == false
-  and .appearance.glass == {"blur":32.0,"tint":0.2,"radius":12.0,"contrast":"low","wallpaperBlur":true,"searchWallpaperBlur":true}
+  and .appearance.glass == {"blur":32.0,"tint":0.2,"radius":12.0,"floor":0.5,"contrast":"low","wallpaperBlur":true,"searchWallpaperBlur":true}
   and .appearance.theme == {"mode":"light","colors":"black-and-white","shapes":"cut","typography":"monospace","colorSource":"system"}
   and (.search | del(.actions)) == {"favorites":true,"allApps":true,"layout":"grid","labels":true,"contacts":true,"shortcuts":true,"filterBar":true,"openKeyboard":true,"launchOnEnter":true,"reversed":false,"hiddenItemsButton":false,"barPosition":"top","listIcons":true,"appDetails":true,"contactsCallOnTap":false,"frequentlyUsed":true,"frequentlyUsedRows":1,"favoritesEditButton":true,"compactTags":false,"transliterator":"auto","defaultFilter":["apps","shortcuts","contacts"],"filterBarItems":["apps","shortcuts","contacts","hidden"],"shortcutsExcluded":[]}
   and .home.searchBar.position == "top"

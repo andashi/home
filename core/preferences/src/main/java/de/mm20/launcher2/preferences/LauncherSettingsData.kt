@@ -24,6 +24,7 @@ data class LauncherSettingsData internal constructor(
     val glassBlur: Float = GlassDefaults.Blur,
     val glassTint: Float = GlassDefaults.Tint,
     val glassRadius: Float = GlassDefaults.Radius,
+    val glassFloor: Float = GlassDefaults.Floor,
     val glassContrast: GlassContrast = GlassDefaults.Contrast,
     val glassWallpaperBlur: Boolean = GlassDefaults.WallpaperBlur,
     val glassSearchWallpaperBlur: Boolean = GlassDefaults.SearchWallpaperBlur,

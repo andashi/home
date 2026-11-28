@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.glass
 
+import de.mm20.launcher2.config.GlassDefaults
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +44,7 @@ class GlassReloadTest {
         override val image = MutableStateFlow<BackdropImage?>(BackdropImage("/w/zone.jpg", "sha1"))
         override suspend fun refresh() = Unit
     }
-    private val glass = MutableStateFlow(GlassInputs(24f, 0.12f, 28f, Contrast.Medium))
+    private val glass = MutableStateFlow(GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, Contrast.Medium))
     private var renders = 0
     /** Blur 0 renders red, any other blur blue: the surfaces show which one they drew. */
     private val controller = GlassBackdropController(source, glass, CoroutineScope(Dispatchers.Main.immediate)) { _, key ->

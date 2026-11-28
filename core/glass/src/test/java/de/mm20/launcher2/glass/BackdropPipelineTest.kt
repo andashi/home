@@ -19,7 +19,7 @@ import org.junit.Test
 class BackdropPipelineTest {
 
     private val image = MutableStateFlow<BackdropImage?>(BackdropImage("/w/zone.jpg", "sha1"))
-    private val glass = MutableStateFlow(GlassInputs(24f, 0.35f, 28f, Contrast.Medium))
+    private val glass = MutableStateFlow(GlassInputs(24f, 0.35f, 28f, 0.92f, Contrast.Medium))
     private val window = MutableStateFlow<WindowInputs?>(WindowInputs(1080, 2364, 2.625f))
     private val rendered = mutableListOf<BackdropKey>()
     private val pipeline = BackdropPipeline(image, glass, window) { _, key -> rendered += key; "bitmap-${rendered.size}" }

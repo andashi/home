@@ -19,7 +19,7 @@ class ConfigParserTest {
             "pack": "app.lawnchair.lawnicons"
           },
           "appearance": {
-            "glass": { "blur": 20, "tint": 0.4, "radius": 24, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false },
+            "glass": { "blur": 20, "tint": 0.4, "radius": 24, "floor": 0.6, "contrast": "high", "wallpaperBlur": false, "searchWallpaperBlur": false },
             "wallpaper": { "image": "home.jpg", "target": "lock" }
           },
           "home": {
@@ -63,7 +63,7 @@ class ConfigParserTest {
         assertEquals(true, config.icons?.enforceThemed)
         assertEquals("app.lawnchair.lawnicons", config.icons?.pack)
         assertEquals(
-            GlassConfig(20f, 0.4f, 24f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
+            GlassConfig(20f, 0.4f, 24f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
             config.appearance?.glass,
         )
         assertEquals(WallpaperConfig("home.jpg", WallpaperTarget.Lock), config.appearance?.wallpaper)
@@ -297,11 +297,11 @@ class ConfigParserTest {
     )
 
     @Test
-    fun `all four glass keys parse`() {
-        val result = glass(""""blur": 0, "tint": 1, "radius": 64, "contrast": "low"""")
+    fun `every glass number and the contrast parse, at their bounds`() {
+        val result = glass(""""blur": 0, "tint": 1, "radius": 64, "floor": 0, "contrast": "low"""")
 
         assertTrue(result.isSuccess)
-        assertEquals(GlassConfig(0f, 1f, 64f, GlassContrast.Low), result.config?.appearance?.glass)
+        assertEquals(GlassConfig(0f, 1f, 64f, 0f, GlassContrast.Low), result.config?.appearance?.glass)
     }
 
     @Test
@@ -776,7 +776,7 @@ class ConfigParserTest {
         assertEquals(SearchBarPosition.Bottom, config.home?.searchBar?.position)
         assertEquals(true, config.home?.widgets?.enabled)
         assertEquals(
-            GlassConfig(24f, 0.12f, 28f, GlassContrast.Medium, wallpaperBlur = true, searchWallpaperBlur = true),
+            GlassConfig(24f, 0.12f, 28f, 0.92f, GlassContrast.Medium, wallpaperBlur = true, searchWallpaperBlur = true),
             config.appearance?.glass,
         )
         assertEquals(true, config.home?.grid?.labels)

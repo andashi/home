@@ -8,6 +8,19 @@ data class GlassInputs(
     val blurDp: Float,
     val tint: Float,
     val radiusDp: Float,
+    /**
+     * Alpha of the opaque ground a surface paints before its tint, in the
+     * scheme its text already takes. It bounds how much of what lies under
+     * the surface can reach the text: at [floor] the backdrop contributes at
+     * most `1 - floor` of the composite, so legibility stops being a
+     * property of the wallpaper (#266). 0 is the old behaviour - the tint
+     * alone, and whatever is behind decides.
+     *
+     * No default, on purpose: every caller says what it means, including the
+     * fixtures. A fixture that silently took the production value would stop
+     * being able to show the difference it exists to show.
+     */
+    val floor: Float,
     val contrast: Contrast,
 )
 
@@ -16,6 +29,8 @@ data class ResolvedGlass(
     val blurDp: Float,
     val tint: Float,
     val radiusDp: Float,
+    /** @see GlassInputs.floor */
+    val floor: Float,
     /** Alpha of the black scrim behind text and glyphs; 0 means none. */
     val scrimAlpha: Float,
 )
@@ -39,6 +54,11 @@ object GlassStyle {
             blurDp = inputs.blurDp * scale.blur,
             tint = (inputs.tint + scale.tint).coerceIn(0f, 1f),
             radiusDp = inputs.radiusDp,
+            // The floor is not scaled by contrast. Contrast asks for more or
+            // less of the glass LOOK; the floor is the bound under which text
+            // stops being legible at all, and scaling it down at Low would
+            // give back exactly the defect it exists to remove.
+            floor = inputs.floor.coerceIn(0f, 1f),
             scrimAlpha = scale.scrim,
         )
     }

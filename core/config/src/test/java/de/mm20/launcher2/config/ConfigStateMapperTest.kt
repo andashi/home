@@ -31,6 +31,10 @@ class ConfigStateMapperTest {
             glassBlur = 16f,
             glassTint = 0.5f,
             glassRadius = 20f,
+            // Deliberately not GlassDefaults.Floor: a fixture that equals the
+            // default cannot tell "the mapper carried it" from "the mapper
+            // dropped it and the default filled in".
+            glassFloor = 0.6f,
             glassContrast = GlassContrast.High,
             glassWallpaperBlur = false,
             glassSearchWallpaperBlur = false,
@@ -60,7 +64,7 @@ class ConfigStateMapperTest {
             config.icons,
         )
         assertEquals(
-            GlassConfig(16f, 0.5f, 20f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
+            GlassConfig(16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
             config.appearance?.glass,
         )
         assertEquals(false, config.home?.grid?.labels)
@@ -91,8 +95,8 @@ class ConfigStateMapperTest {
         // compare field by field without knowing them (#73).
         assertEquals(
             GlassConfig(
-                GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Contrast,
-                GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur,
+                GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor,
+                GlassDefaults.Contrast, GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur,
             ),
             config.appearance?.glass,
         )

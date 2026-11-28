@@ -68,6 +68,7 @@ fun ConfigState.toLauncherConfig(): LauncherConfig {
                 blur = glassBlur,
                 tint = glassTint,
                 radius = glassRadius,
+                floor = glassFloor,
                 contrast = glassContrast,
                 wallpaperBlur = glassWallpaperBlur,
                 searchWallpaperBlur = glassSearchWallpaperBlur,

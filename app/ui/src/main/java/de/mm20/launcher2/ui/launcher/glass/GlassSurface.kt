@@ -50,7 +50,7 @@ val LocalGlassStyle = compositionLocalOf { DefaultStyle }
 
 /** `appearance.glass` at its defaults (ADR 0002, "Glass"). */
 internal val DefaultStyle = GlassStyle.resolve(
-    GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, Contrast.Medium)
+    GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor, Contrast.Medium)
 )
 
 /** What a glass surface drew, for tests: the tint alpha, the corner radius, the scrim, pill or card. */
@@ -78,31 +78,48 @@ data class GlassSurfaceInfo(
 data class GlassLayers(val floor: Color?, val tint: Color)
 
 /**
- * The layers of a surface: the [theme]'s surface as tint over the backdrop,
- * which is what glass is wherever there is a backdrop to show.
+ * The layers of a surface: a ground in the [onGlass] scheme, then its tint in
+ * that same scheme, over whatever lies beneath.
  *
- * An [overlay] without a backdrop lies over the launcher's own content, and
- * its tint alone let that content read through its text: 43.8 % of
- * text/background pairs met 4.5:1 over the launcher's real schemes (#249,
- * GlassOverlayFloorTest). It gets an opaque floor in the [onGlass] scheme -
- * the one its text already takes (#242) - and its tint in that same scheme,
- * so text and background are one scheme's pair: 100 %. Both come from
- * [onGlass] here rather than from a caller, because the theme's surface as
- * tint over that floor fails in the direction nobody tries on their own
- * device (dark theme, light wallpaper, high contrast: 3.8:1).
+ * Every layer comes from [onGlass] - the scheme the surface's text already
+ * takes (#242) - so text and background are one scheme's pair whatever is
+ * behind them. #249 established this for an [overlay] without a backdrop,
+ * where the launcher's own content read through the tint: 43.8 % of
+ * text/background pairs met 4.5:1, and an opaque ground in [onGlass] took it
+ * to 100 %. It fixed one branch of this decision. The other branch - a card
+ * over the wallpaper, and every search surface over the blurred backdrop -
+ * kept the tint alone, and measures exactly what the overlay measured before
+ * that fix: **43.8 %, the worst of them 1.00:1**, text in the colour of its
+ * own background. One platform bit chooses the scheme for the whole image, so
+ * a two-tone wallpaper is wrong on one of its halves by construction (#266).
+ *
+ * So the ground is painted everywhere, and [floorAlpha] says how much of what
+ * lies beneath may reach the text: at most `1 - floorAlpha` of it. An overlay
+ * with nothing drawn under it keeps a fully opaque ground - there is no
+ * backdrop to preserve, and the launcher's own content behind it is noise,
+ * not depth.
+ *
+ * The look does not rest on see-through and never did: the 24 dp blur, the
+ * rim and the specular carry it, and `1 - floorAlpha` of the blurred
+ * wallpaper still reaches the surface.
  */
 internal fun glassLayers(
-    theme: ColorScheme,
     onGlass: ColorScheme,
     tintAlpha: Float,
+    floorAlpha: Float,
     overlay: Boolean,
     backdrop: Boolean,
-): GlassLayers =
-    if (overlay && !backdrop) {
-        GlassLayers(floor = onGlass.surface, tint = onGlass.surface.copy(alpha = tintAlpha))
-    } else {
-        GlassLayers(floor = null, tint = theme.surface.copy(alpha = tintAlpha))
-    }
+): GlassLayers {
+    val alpha = if (overlay && !backdrop) 1f else floorAlpha
+    return GlassLayers(
+        // At 0 there is no ground at all, which is the behaviour before #266
+        // and what `appearance.glass.floor: 0` asks for. Null rather than a
+        // transparent rect, so nothing is drawn and the tests can tell the
+        // two states apart.
+        floor = onGlass.surface.copy(alpha = alpha).takeIf { alpha > 0f },
+        tint = onGlass.surface.copy(alpha = tintAlpha),
+    )
+}
 
 /**
  * An edge where a surface continues into the next segment of the same card
@@ -154,9 +171,9 @@ fun GlassSurface(
     val onGlass = schemes?.let { if (LocalPreferDarkContentOverWallpaper.current) it.light else it.dark }
         ?: MaterialTheme.colorScheme
     val layers = glassLayers(
-        theme = schemes?.theme ?: MaterialTheme.colorScheme,
         onGlass = onGlass,
         tintAlpha = tintAlpha,
+        floorAlpha = style.floor,
         overlay = overlay,
         backdrop = LocalGlassBackdrop.current != null,
     )

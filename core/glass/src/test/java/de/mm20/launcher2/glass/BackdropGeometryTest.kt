@@ -8,7 +8,7 @@ class BackdropGeometryTest {
 
     private val image = BackdropImage("/data/wallpapers/zone.jpg", "abc")
     private val window = WindowInputs(1080, 2400, 2.625f)
-    private val glass = GlassInputs(24f, 0.35f, 28f, Contrast.Medium)
+    private val glass = GlassInputs(24f, 0.35f, 28f, 0.92f, Contrast.Medium)
 
     @Test
     fun `the key carries the blur in backdrop pixels`() {

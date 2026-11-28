@@ -6,9 +6,9 @@ wallpaper and the theme. Design background: [ADR 0004](../architecture/adr/0004-
 ## Glass
 
 Every card, the dock, the search pill and every icon chip is a glass surface:
-the blurred wallpaper under it, bent at the edge like a lens, a tint of the
-zone's color, a light rim that is bright at the top-left, and a short
-specular at the top edge.
+the blurred wallpaper under it, bent at the edge like a lens, an opaque ground,
+a tint of the zone's color, a light rim that is bright at the top-left, and a
+short specular at the top edge.
 
 <img alt="A glass surface, layer by layer: the blurred wallpaper backdrop, the tint, the edge lens, the rim light and the specular" src="img/glass-anatomy.svg" width="720">
 
@@ -17,7 +17,7 @@ specular at the top edge.
 {
   "schemaVersion": 2,
   "appearance": {
-    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
+    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.92, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
   }
 }
 ```
@@ -30,19 +30,28 @@ device has.
 | `appearance.glass.blur` | How soft the wallpaper behind glass is, in dp. `0` is tint only | 0–64 | 24 |
 | `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.12 |
 | `appearance.glass.radius` | Corner radius of cards, the dock and the search bar while open, in dp | 0–64 | 28 |
+| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone | 0–1 | 0.92 |
 | `appearance.glass.contrast` | `low`, `medium` or `high`. Scales blur and tint; `high` adds a dark scrim behind text and glyphs | enum | `medium` |
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
 | `appearance.glass.searchWallpaperBlur` | While search is open, the background behind it is the blurred wallpaper, whatever `wallpaperBlur` says | boolean | `true` |
 
 A value out of range is an `invalid-glass` error and the file is not applied.
-The glass needs a wallpaper the launcher manages (below). With a wallpaper set
-by hand the surfaces are tint only.
+The blurred backdrop needs a wallpaper the launcher manages (below); with a
+wallpaper set by hand there is none to blur, and a surface is its ground and
+tint. The ground is why text stays legible either way: before it, a surface
+was the tint alone and what the text was read against was whatever the
+wallpaper happened to be at that spot.
 
 ### Contrast
 
 `low` lowers the tint by 0.10 and the blur by a quarter. `high` raises the
 tint by 0.15 and the blur by a quarter, and puts a 12 % black scrim behind
 labels and glyphs.
+
+It does not scale `floor`. Contrast asks for more or less of the glass look;
+the ground is the bound under which text stops being legible at all, and
+lowering it at `low` would hand back exactly what it exists to prevent. Set
+`floor` yourself if you want a different one.
 
 <!-- config -->
 ```json

@@ -105,7 +105,7 @@ class GlassOverlayFloorTest {
     }
 
     private fun style(contrast: Contrast) =
-        GlassStyle.resolve(GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, contrast))
+        GlassStyle.resolve(GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor, contrast))
 
     private class Seen(var content: Color = Color.Unspecified, var variant: Color = Color.Unspecified)
 
@@ -138,21 +138,28 @@ class GlassOverlayFloorTest {
     private fun infoOf(matcher: SemanticsMatcher): GlassSurfaceInfo =
         composeRule.onNode(matcher.and(SemanticsMatcher.keyIsDefined(GlassSurfaceKey))).fetchSemanticsNode().config[GlassSurfaceKey]
 
-    /** The tint alone, in the theme's surface: what glass is over the wallpaper. */
-    private fun assertThemeTintNoFloor(surveyed: List<Pair<GlassSurfaceInfo, Seen>>) {
+    /**
+     * Ground and tint both in the scheme the surface's text takes, the
+     * ground at [floorAlpha]: one scheme's pair, whatever is behind.
+     */
+    private fun assertGroundAndTintInOnGlass(
+        surveyed: List<Pair<GlassSurfaceInfo, Seen>>,
+        floorAlpha: Float,
+    ) {
         surveyed.forEachIndexed { i, (info, _) ->
             val case = cases[i]
-            assertNull("$case", info.layers.floor)
-            assertEquals("$case", case.schemes.theme.surface.copy(alpha = style(case.contrast).tint), info.layers.tint)
+            val onGlass = if (case.darkContentOverWallpaper) case.schemes.light else case.schemes.dark
+            assertEquals("$case", onGlass.surface.copy(alpha = floorAlpha), info.layers.floor)
+            assertEquals("$case", onGlass.surface.copy(alpha = style(case.contrast).tint), info.layers.tint)
         }
     }
 
-    @Test
-    fun `text on an overlay without a backdrop reads over anything`() {
+    /** Every text/background pair of a survey reads, over anything at all. */
+    private fun assertEveryPairReadable(surveyed: List<Pair<GlassSurfaceInfo, Seen>>) {
         var met = 0
         var total = 0
         val failing = mutableListOf<String>()
-        survey(overlay = true).forEachIndexed { i, (info, seen) ->
+        surveyed.forEachIndexed { i, (info, seen) ->
             var low = Double.MAX_VALUE
             for (under in Under) {
                 val bg = composite(info, under)
@@ -169,21 +176,59 @@ class GlassOverlayFloorTest {
     }
 
     @Test
-    fun `a card without a backdrop is its tint alone, as before`() {
-        // Control: a card sits over the wallpaper the person picked; that is
-        // wallpaperDim's territory, not this fix's.
-        assertThemeTintNoFloor(survey(overlay = false))
+    fun `text on an overlay without a backdrop reads over anything`() {
+        assertEveryPairReadable(survey(overlay = true))
     }
 
     @Test
-    fun `an overlay with a backdrop keeps its glass`() {
-        // Control: measured on the device, a menu over a managed wallpaper
-        // paints the wallpaper under itself; the floor would hide it.
-        assertThemeTintNoFloor(survey(overlay = true, backdrop = RenderedBackdrop(BackdropKey("0", 100, 100, 3), ImageBitmap(8, 8))))
+    fun `text on a card over the wallpaper reads over anything`() {
+        // #266. The card's text takes the wallpaper side's scheme, but the
+        // card painted the theme's tint over whatever the wallpaper happened
+        // to be - and one platform bit chose that side for the whole image.
+        // A two-tone wallpaper gets light text over its light half: 1.04:1,
+        // which is not hard to read, it is invisible.
+        assertEveryPairReadable(survey(overlay = false))
     }
 
     @Test
-    fun `the overlays ask for the floor`() {
+    fun `text on a surface with a backdrop reads over anything`() {
+        // The search surfaces. The blurred wallpaper is drawn under them, so
+        // the backdrop is what their text is read against - and it is the
+        // same image the one bit was computed from.
+        assertEveryPairReadable(
+            survey(overlay = false, backdrop = RenderedBackdrop(BackdropKey("0", 100, 100, 3), ImageBitmap(8, 8)))
+        )
+    }
+
+    @Test
+    fun `a card over the wallpaper paints its ground too`() {
+        // REVERSED, and deliberately. This asserted the opposite: floor null
+        // and the THEME's surface as tint, under the name "a card without a
+        // backdrop is its tint alone, as before". That was true and intended
+        // under #249, whose scope was the overlay alone. #266 shows the card
+        // measures exactly what the overlay measured before that fix - 43.8 %
+        // of pairs, the worst at 1.00:1 - so the scope was wrong, not the
+        // assertion. What it asserts now: a ground at GlassDefaults.Floor and
+        // a tint in the same wallpaper-side scheme the text takes.
+        assertGroundAndTintInOnGlass(survey(overlay = false), GlassDefaults.Floor)
+    }
+
+    @Test
+    fun `an overlay with a backdrop paints its ground too`() {
+        // REVERSED, under the name "an overlay with a backdrop keeps its
+        // glass". It asserted no ground there, because a ground would hide
+        // the wallpaper the menu paints under itself. It does not: at
+        // GlassDefaults.Floor one part in twelve of the blurred backdrop
+        // still reaches the surface, and the blur, rim and specular are what
+        // the look rests on - see-through never carried it.
+        assertGroundAndTintInOnGlass(
+            survey(overlay = true, backdrop = RenderedBackdrop(BackdropKey("0", 100, 100, 3), ImageBitmap(8, 8))),
+            GlassDefaults.Floor,
+        )
+    }
+
+    @Test
+    fun `the overlays ask for an opaque ground, a card for the configured one`() {
         val schemes = cases.first().schemes
         composeRule.setContent {
             CompositionLocalProvider(LocalLauncherColorSchemes provides schemes) {
@@ -198,10 +243,20 @@ class GlassOverlayFloorTest {
             }
         }
         composeRule.waitForIdle()
-        assertNotNull("menu", infoOf(hasTestTag("menu")).layers.floor)
-        assertNotNull("sheet", infoOf(hasAnyDescendant(hasTestTag("sheet"))).layers.floor)
-        assertNotNull("popup", infoOf(hasTestTag("popup")).layers.floor)
-        assertNull("card", infoOf(hasTestTag("card")).layers.floor)
+        // Every surface paints a ground now, so the alpha is what tells an
+        // overlay from a card: an overlay with nothing drawn under it has no
+        // backdrop worth keeping and the launcher's own content behind it is
+        // noise, so its ground is opaque. A card's only bounds how much of
+        // the backdrop reaches its text.
+        // One 8-bit step of tolerance, because that is what a Color holds: a
+        // ground at 0.92 reads back as 235/255 = 0.92156863. Nothing smaller
+        // is meaningful here, and nothing larger would still tell 0.92 from
+        // the neighbouring value a person could configure.
+        val step = 1f / 255f
+        assertEquals("menu", 1f, infoOf(hasTestTag("menu")).layers.floor!!.alpha, step)
+        assertEquals("sheet", 1f, infoOf(hasAnyDescendant(hasTestTag("sheet"))).layers.floor!!.alpha, step)
+        assertEquals("popup", 1f, infoOf(hasTestTag("popup")).layers.floor!!.alpha, step)
+        assertEquals("card", GlassDefaults.Floor, infoOf(hasTestTag("card")).layers.floor!!.alpha, step)
     }
 
     private companion object {
@@ -210,7 +265,13 @@ class GlassOverlayFloorTest {
 
         /** What lies under the text, as a pixel: [under], the floor over it if any, the tint, the scrim. */
         fun composite(info: GlassSurfaceInfo, under: Color): Int {
-            var c = info.layers.tint.compositeOver(info.layers.floor ?: under)
+            // A floor need not be opaque. Below full alpha the blurred
+            // wallpaper still shows through it, which is what keeps the
+            // surface glass rather than paint - so it is composited over
+            // what lies under rather than replacing it. An opaque floor
+            // composited over anything is itself, so this covers both.
+            val base = info.layers.floor?.compositeOver(under) ?: under
+            var c = info.layers.tint.compositeOver(base)
             if (info.scrimAlpha > 0f) c = Color.Black.copy(alpha = info.scrimAlpha).compositeOver(c)
             return c.toArgb()
         }

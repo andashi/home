@@ -77,6 +77,11 @@
                             "minimum": 0.0,
                             "maximum": 64.0
                         },
+                        "floor": {
+                            "type": "number",
+                            "minimum": 0.0,
+                            "maximum": 1.0
+                        },
                         "contrast": {
                             "type": "string",
                             "enum": [

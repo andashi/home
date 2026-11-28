@@ -28,6 +28,13 @@ object ConfigValidator {
     val transliteratorIdRegex =
         Regex("^(?=.{1,$MaxTransliteratorIdLength}$)[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*(?:/[A-Za-z0-9_]+)?$")
     const val MaxGlassTint = 1f
+
+    /**
+     * `appearance.glass.floor` is an alpha, so 1 is opaque. Nothing above it
+     * means anything, and a document that asks for more is a document whose
+     * author misunderstood the key - it is told, not silently clamped.
+     */
+    const val MaxGlassFloor = 1f
     const val MaxGlassRadius = 64f
     const val MaxPackageNameLength = 256
     const val MaxFavorites = 64
@@ -183,6 +190,7 @@ object ConfigValidator {
             validateGlass(glass.blur, MinGlass, MaxGlassBlur, "appearance.glass.blur", "dp", diagnostics)
             validateGlass(glass.tint, MinGlass, MaxGlassTint, "appearance.glass.tint", "", diagnostics)
             validateGlass(glass.radius, MinGlass, MaxGlassRadius, "appearance.glass.radius", "dp", diagnostics)
+            validateGlass(glass.floor, MinGlass, MaxGlassFloor, "appearance.glass.floor", "", diagnostics)
         }
 
         config.appearance?.wallpaper?.image?.let { image ->

@@ -287,7 +287,7 @@ class UiSettings internal constructor(
     val glass: Flow<GlassSettings>
         get() = launcherDataStore.data.map {
             GlassSettings(
-                it.glassBlur, it.glassTint, it.glassRadius, it.glassContrast,
+                it.glassBlur, it.glassTint, it.glassRadius, it.glassFloor, it.glassContrast,
                 it.glassWallpaperBlur, it.glassSearchWallpaperBlur,
             )
         }.distinctUntilChanged()
@@ -317,6 +317,8 @@ data class GlassSettings(
     val blur: Float,
     val tint: Float,
     val radius: Float,
+    /** `appearance.glass.floor`: the opaque ground under the tint (#266). */
+    val floor: Float,
     val contrast: GlassContrast,
     /** `appearance.glass.wallpaperBlur`: the home background is the blurred backdrop (#82). */
     val wallpaperBlur: Boolean = true,
