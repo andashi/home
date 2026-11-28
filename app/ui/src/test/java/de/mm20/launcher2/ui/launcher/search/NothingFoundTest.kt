@@ -15,6 +15,7 @@ class NothingFoundTest {
 
     /** Every category empty, as the arguments are named in [nothingFound]. */
     private fun call(
+        answered: Boolean = true,
         searchEmpty: Boolean = false,
         apps: Collection<*> = emptyList<Any>(),
         workApps: Collection<*> = emptyList<Any>(),
@@ -22,7 +23,7 @@ class NothingFoundTest {
         shortcuts: Collection<*> = emptyList<Any>(),
         contacts: Collection<*> = emptyList<Any>(),
         hidden: Collection<*> = emptyList<Any>(),
-    ) = nothingFound(searchEmpty, apps, workApps, privateApps, shortcuts, contacts, hidden)
+    ) = nothingFound(answered, searchEmpty, apps, workApps, privateApps, shortcuts, contacts, hidden)
 
     @Test
     fun `a query that matched nothing has found nothing`() {
@@ -61,5 +62,15 @@ class NothingFoundTest {
         // listed before a query, the categories are not empty either, and
         // neither reason alone may flip the answer.
         assertFalse(call(searchEmpty = true, apps = listOf("every app")))
+    }
+
+    @Test
+    fun `a query whose search has not delivered has not found nothing yet`() {
+        // Type "zzq" (nothing), then "zzqq": the new query is on screen at
+        // once, the lists still hold "zzq"'s empty answer, and before this
+        // the banner said "nothing matches zzqq" while that search was still
+        // running. Every list empty, query not blank - only the readiness
+        // tells the two apart.
+        assertFalse(call(answered = false))
     }
 }

@@ -72,6 +72,14 @@ class SearchVM : ViewModel(), KoinComponent {
     val searchQuery = mutableStateOf("")
     val isSearchEmpty = mutableStateOf(true)
 
+    /**
+     * The query the result lists currently answer, or null while a search is
+     * still on its way. Set by the search's own collector, which collectLatest
+     * cancels when a newer search starts, so an older search cannot mark a
+     * newer query answered.
+     */
+    val answeredQuery = mutableStateOf<String?>(null)
+
     val expandedCategory = mutableStateOf<SearchCategory?>(null)
 
     val profiles = profileManager.profiles
@@ -162,6 +170,7 @@ class SearchVM : ViewModel(), KoinComponent {
         if (query.isEmpty() && searchQuery.value.isNotEmpty()) {
             filters.value = defaultFilters.value
         }
+        if (searchQuery.value != query) answeredQuery.value = null
         searchQuery.value = query
         isSearchEmpty.value = query.isEmpty()
 
@@ -245,6 +254,7 @@ class SearchVM : ViewModel(), KoinComponent {
                     .combine(hiddenItemKeys) { results, hiddenKeys -> results to hiddenKeys }
                     .collectLatest { (results, hiddenKeys) ->
                         previousResults = results
+                        answeredQuery.value = query
 
                         hiddenResults.clear()
                         workAppResults.clear()

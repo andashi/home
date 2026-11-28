@@ -79,6 +79,14 @@ import kotlinx.coroutines.flow.zip
  * this list and in [nothingFoundOverEveryCategory]'s fixture on the same day.
  */
 internal fun nothingFound(
+    /**
+     * Whether the lists hold the answer to the query on screen. A new query
+     * is published before its search delivers, and the lists then still hold
+     * the previous query's results - after a query that matched nothing,
+     * empty ones. Without this the banner named the new query as not found
+     * while its search was still running.
+     */
+    answered: Boolean,
     searchEmpty: Boolean,
     apps: Collection<*>,
     workApps: Collection<*>,
@@ -86,7 +94,7 @@ internal fun nothingFound(
     shortcuts: Collection<*>,
     contacts: Collection<*>,
     hidden: Collection<*>,
-): Boolean = !searchEmpty &&
+): Boolean = answered && !searchEmpty &&
     apps.isEmpty() && workApps.isEmpty() && privateApps.isEmpty() &&
     shortcuts.isEmpty() && contacts.isEmpty() && hidden.isEmpty()
 
@@ -189,6 +197,7 @@ fun SearchColumn(
                 )
             )
         val nothingFound = nothingFound(
+            answered = viewModel.answeredQuery.value == query,
             searchEmpty = isSearchEmpty,
             apps = apps,
             workApps = workApps,
