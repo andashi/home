@@ -46,6 +46,7 @@ import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.layout.BottomReversed
 import de.mm20.launcher2.ui.launcher.glass.GlassSurface
+import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 
 @Composable
 fun SearchBar(
@@ -120,9 +121,9 @@ fun SearchBar(
                 else -> tween(durationMillis = 500)
             }
         }) {
-        // At rest the text sits on the wallpaper, or on glass that follows
-        // the wallpaper rather than the theme (#229), so its colour comes
-        // from the wallpaper in every style.
+        // The card's text colour (not the glass bar's, which takes its
+        // glass's): at rest a card is transparent and its text sits on the
+        // wallpaper, so the colour comes from the wallpaper (#229).
         when (it) {
             SearchBarLevel.Resting -> if (darkColors) Color(0, 0, 0, 180) else Color.White
             else -> MaterialTheme.colorScheme.onSurface
@@ -136,13 +137,19 @@ fun SearchBar(
 
     val container: @Composable (@Composable () -> Unit) -> Unit = if (glass) {
         { inner ->
-            // A pill while it is a bar; with search open it grows a column of
-            // actions and keeps the glass radius instead.
-            GlassSurface(
-                modifier = modifier.alpha(opacity),
-                pill = level != SearchBarLevel.Active,
-                content = inner,
-            )
+            // The bar's colour choice picks which scheme its glass IS, ground
+            // and text together. It used to recolour only the text, over a
+            // ground the glass had picked by the wallpaper, and wherever the
+            // two disagreed the bar was unreadable (#266).
+            CompositionLocalProvider(LocalPreferDarkContentOverWallpaper provides darkColors) {
+                // A pill while it is a bar; with search open it grows a column
+                // of actions and keeps the glass radius instead.
+                GlassSurface(
+                    modifier = modifier.alpha(opacity),
+                    pill = level != SearchBarLevel.Active,
+                    content = inner,
+                )
+            }
         }
     } else {
         { inner ->
@@ -156,8 +163,14 @@ fun SearchBar(
     }
 
     container {
+        // On glass the text sits on the glass's own ground, so it takes the
+        // colour the glass hands it - the onSurface of the scheme that ground
+        // is painted in. [contentColor] is the card's rule, for a bar with no
+        // ground of its own: the wallpaper's colour at rest, the theme's once
+        // raised over the content.
+        val textColor = if (glass) LocalContentColor.current else contentColor
         CompositionLocalProvider(
-            LocalContentColor provides contentColor
+            LocalContentColor provides textColor
         ) {
             Column(
                 verticalArrangement = if (reverse) Arrangement.BottomReversed else Arrangement.Top
@@ -173,7 +186,7 @@ fun SearchBar(
                         ),
                         painter = painterResource(R.drawable.search_24px),
                         contentDescription = null,
-                        tint = contentColor
+                        tint = textColor
                     )
                     Box(
                         modifier = Modifier.weight(1f)
@@ -182,7 +195,7 @@ fun SearchBar(
                             Text(
                                 text = stringResource(R.string.search_bar_placeholder),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = contentColor
+                                color = textColor
                             )
                         }
                         BasicTextField(
@@ -196,7 +209,7 @@ fun SearchBar(
                                     contentDescription = context.getString(R.string.search_bar_placeholder)
                                 },
                             textStyle = MaterialTheme.typography.titleMedium.copy(
-                                color = contentColor
+                                color = textColor
                             ),
                             singleLine = true,
                             value = value,
