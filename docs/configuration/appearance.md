@@ -118,8 +118,9 @@ shows the wallpaper behind search as the home screen does.
 | <img alt="full dock bottom, phone" src="img/full-dock-bottom-phone.jpg" width="220"> | <img alt="tint 0.4, phone" src="img/tint-0-4-phone.jpg" width="220"> | <img alt="radius 8, phone" src="img/radius-8-phone.jpg" width="220"> |
 
 The tint uses the zone's Material You surface color, derived from the
-wallpaper or the theme. The lens (how far the edge bends the backdrop) and the
-rim have no key: there is one look.
+wallpaper or the theme. Use `lensBand` to set the width of the refracting edge
+and `lensStrength` to set how far it bends the backdrop. The rim uses the
+built-in glass appearance.
 
 ## Wallpaper
 

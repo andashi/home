@@ -285,9 +285,9 @@ out of range. `icons.badges` and the size are served complete, like `glass`.
 
 The read-back always serves `glass` complete, defaults filled in, so a host
 compares field by field without knowing them. There is no icon `style` or
-`shape` key: the fork renders one icon look on one shape (ADR 0004). Nor is
-there one for the edge lens or the rim that make the glass liquid rather
-than frosted (#82): one look, its constants in `:core:glass` (`GlassLook`).
+`shape` key: the fork renders one icon look on one shape (ADR 0004).
+`lensBand` sets the width of the refracting edge and `lensStrength` sets
+its displacement. The rim remains part of the built-in glass look.
 
 ### Search (#91)
 
