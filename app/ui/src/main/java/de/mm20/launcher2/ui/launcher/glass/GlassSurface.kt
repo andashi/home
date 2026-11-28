@@ -110,6 +110,20 @@ internal fun glassLayers(
     overlay: Boolean,
     backdrop: Boolean,
     carriesText: Boolean,
+    /**
+     * Whether this surface is a stronger one - a selected filter, the best
+     * match, an icon chip. It used to mean nothing but a higher tint alpha,
+     * which stopped being visible the moment a ground went under it: the
+     * tint and the ground were the same colour, so raising the tint from
+     * 0.12 to 0.32 over an opaque ground of that colour changed no pixel.
+     * A selected chip and an unselected one measured **byte-identical**, and
+     * only the check told them apart - while GlassChipTest went on passing,
+     * because it asserts the tint this surface reports rather than what it
+     * paints.
+     *
+     * So a stronger surface takes a different ground, not a stronger one.
+     */
+    boosted: Boolean,
 ): GlassLayers {
     // The ground exists so text does not have to be read against a photograph.
     // A surface with no text of its own has nothing to protect and pays the
@@ -120,13 +134,18 @@ internal fun glassLayers(
         !carriesText -> 0f
         else -> floorAlpha
     }
+    // A stronger surface is a different colour, not more of the same one.
+    // surfaceVariant is the scheme's own answer to "this belongs with the
+    // surface but is not it", and onSurface is specified against both, so
+    // the text keeps its pair either way.
+    val base = if (boosted) onGlass.surfaceVariant else onGlass.surface
     return GlassLayers(
         // At 0 there is no ground at all, which is the behaviour before #266
         // and what `appearance.glass.floor: 0` asks for. Null rather than a
         // transparent rect, so nothing is drawn and the tests can tell the
         // two states apart.
-        floor = onGlass.surface.copy(alpha = alpha).takeIf { alpha > 0f },
-        tint = onGlass.surface.copy(alpha = tintAlpha),
+        floor = base.copy(alpha = alpha).takeIf { alpha > 0f },
+        tint = base.copy(alpha = tintAlpha),
     )
 }
 
@@ -196,6 +215,7 @@ fun GlassSurface(
         overlay = overlay,
         backdrop = LocalGlassBackdrop.current != null,
         carriesText = carriesText,
+        boosted = tintBoost > 0f,
     )
     // The lens follows the real outline: the glass radius, the pill, or a
     // custom shape's own radius; only the icon chip's squircle - and a

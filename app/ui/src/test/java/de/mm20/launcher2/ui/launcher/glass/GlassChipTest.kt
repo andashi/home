@@ -21,6 +21,7 @@ import de.mm20.launcher2.search.SearchFilters
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.launcher.search.filters.KeyboardFilterBar
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +53,17 @@ class GlassChipTest {
         assertEquals(true, off.pill)
         assertEquals(DefaultStyle.tint, off.tint, 1e-4f)
         assertTrue("selected ${on.tint} > unselected ${off.tint}", on.tint >= off.tint + 0.15f)
+        // And the difference must reach a pixel. The line above asserts the
+        // tint a surface REPORTS, and it kept passing while a selected chip
+        // and an unselected one painted byte-identical colours: once a ground
+        // went under the tint (#266), raising the alpha of a colour over an
+        // opaque patch of that same colour changed nothing. Only the check
+        // icon told them apart, and no test noticed.
+        assertNotEquals(
+            "a selected chip must paint a different colour, not report one",
+            off.layers.floor,
+            on.layers.floor,
+        )
     }
 
     /**
