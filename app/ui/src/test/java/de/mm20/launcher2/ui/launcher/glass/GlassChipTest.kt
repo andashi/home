@@ -61,8 +61,8 @@ class GlassChipTest {
         // icon told them apart, and no test noticed.
         assertNotEquals(
             "a selected chip must paint a different colour, not report one",
-            off.layers.floor,
-            on.layers.floor,
+            off.layers,
+            on.layers,
         )
     }
 

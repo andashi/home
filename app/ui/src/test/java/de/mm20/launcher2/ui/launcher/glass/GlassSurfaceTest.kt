@@ -33,7 +33,7 @@ class GlassSurfaceTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun style(contrast: Contrast) = GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, GlassDefaults.Floor, contrast))
+    private fun style(contrast: Contrast) = GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, GlassDefaults.LegibleFloor, contrast))
 
     private fun show(contrast: Contrast = Contrast.Medium, pill: Boolean = false, backdrop: Boolean = false) {
         composeRule.setContent {
@@ -73,7 +73,7 @@ class GlassSurfaceTest {
         // #249 gave the ground to overlays only. #266 measured that branch at
         // 43.8 % of text/background pairs over 4.5:1, worst case 1.00:1, so a
         // card paints its ground too. Only the alpha tells the two apart now.
-        assertEquals(GlassDefaults.Floor, info.layers.floor!!.alpha, 1f / 255f)
+        assertEquals(GlassDefaults.LegibleFloor, info.layers.floor!!.alpha, 1f / 255f)
     }
 
     @Test

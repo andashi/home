@@ -241,7 +241,7 @@ served back (#73, #74) and are applied since the surfaces draw them (#75).
 | Key | Meaning | Accepted | Default |
 |---|---|---|---|
 | `appearance.glass.blur` | backdrop blur radius in dp; `0` is tint only | 0..64 | 24 |
-| `appearance.glass.tint` | alpha of the zone's Monet surface color over the backdrop | 0..1 | 0.12 (0.35 before #82) |
+| `appearance.glass.tint` | alpha of the zone's Monet surface color over the backdrop | 0..1 | 0.22 (0.35 before #82, 0.12 until 2026-11-28) |
 | `appearance.glass.radius` | corner radius of every glass surface, dp | 0..64 | 28 |
 | `appearance.glass.contrast` | `low` / `medium` / `high`: scales blur and tint, `high` adds a text scrim | enum | `medium` |
 | `appearance.glass.scheme` | `wallpaper` / `light` / `dark`: the scheme glass is painted in, ground and text together; text with no glass under it keeps following the wallpaper | enum | `wallpaper` |

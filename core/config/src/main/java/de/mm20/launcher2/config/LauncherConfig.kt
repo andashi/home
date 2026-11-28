@@ -522,39 +522,48 @@ internal object ThemeColorSourceSerializer : FieldEnumSerializer<ThemeColorSourc
 /** The one place the glass defaults live; state, settings and read-back use it. */
 object GlassDefaults {
     const val Blur = 24f
-    /** Lowered from 0.35 when the frosted look became liquid (#82). */
-    const val Tint = 0.12f
+    /**
+     * Lowered from 0.35 when the frosted look became liquid (#82), raised
+     * from 0.12 to 0.22 with the see-through default below: with no ground,
+     * the tint is all the colour the glass has.
+     */
+    const val Tint = 0.22f
     const val Radius = 28f
 
     /**
-     * `appearance.glass.floor` (#266): the opaque ground a surface paints
-     * before its tint, so the wallpaper contributes at most `1 - Floor` of
-     * what the text is read against. Before it, a surface was its tint alone
-     * and 43.8 % of text/background pairs met 4.5:1, the worst of them at
-     * 1.00:1 - text in the colour of its own background. #249 had already
-     * found this and fixed one branch of the decision; this is the other.
+     * `appearance.glass.floor`: the opaque ground a surface paints before its
+     * tint, so the wallpaper contributes at most `1 - floor` of what the text
+     * is read against (#266). **The default is none** - the see-through look
+     * ("Andashi Hell", docs/configuration/looks/), chosen by the owner on
+     * 2026-11-28 over [LegibleFloor] after seeing both on the device.
+     *
+     * That choice has a measured price, and it is stated here so nobody
+     * rediscovers it as a bug: with no ground, legibility rests on the
+     * wallpaper. On the synthwave wallpaper it was chosen on, text measures
+     * 7.4:1 to 13.5:1; over all colour schemes only 43.8 % of the 209,952
+     * text/background pairs meet 4.5:1, the worst at 1.00:1, and a two-tone
+     * wallpaper can put a surface at 1.04:1 (#266). A wallpaper that does
+     * that is fixed by configuring [LegibleFloor], not by changing this.
+     */
+    const val Floor = 0f
+
+    /**
+     * The lightest ground at which every text/background pair GlassOverlayFloorTest
+     * sweeps - all 209,952 of them - meets 4.5:1: legible over ANY wallpaper.
+     * "Andashi" in docs/configuration/looks/ configures it.
      *
      * **This is the measured minimum, on purpose, and it has no margin.**
-     * Swept against GlassOverlayFloorTest's 209,952 pairs: 0.70 leaves 746 of
-     * them under 4.5:1, 0.72 leaves 242, 0.74 leaves 62, and 0.76 is the
-     * first value where none is left.
-     *
-     * It was 0.92 first, for exactly the margin this gives up. The ground is
-     * at odds with what this launcher's glass is meant to be - a material you
-     * see through, taking its colour from what lies behind it - so every
-     * hundredth of it is paid for in the look, and the lightest value that
-     * can still be defended is the right one to ship.
-     *
-     * Sitting on a threshold is only safe while something watches it: the
-     * sweep is a gate, not a note. **Re-run it after any change to the colour
-     * schemes**, because a default here cannot absorb one.
+     * 0.70 leaves 746 pairs under 4.5:1, 0.72 leaves 242, 0.74 leaves 62, and
+     * 0.76 is the first value where none is left. Sitting on a threshold is
+     * only safe while something watches it: the sweep is a gate, not a note.
+     * **Re-run it after any change to the colour schemes.**
      *
      * The way out is not a smaller number. While the text colour comes from
      * one platform bit for the whole wallpaper, a ground is the only thing
      * holding legibility up. Choose colour per surface from the pixels behind
      * it and the ground can fall much further, with the measurement intact.
      */
-    const val Floor = 0.76f
+    const val LegibleFloor = 0.76f
     val Contrast = GlassContrast.Medium
     val Scheme = GlassScheme.Wallpaper
     const val WallpaperBlur = true

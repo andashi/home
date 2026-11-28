@@ -105,7 +105,7 @@ class GlassOverlayFloorTest {
     }
 
     private fun style(contrast: Contrast) =
-        GlassStyle.resolve(GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor, contrast))
+        GlassStyle.resolve(GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.LegibleFloor, contrast))
 
     private class Seen(var content: Color = Color.Unspecified, var variant: Color = Color.Unspecified)
 
@@ -208,9 +208,9 @@ class GlassOverlayFloorTest {
         // under #249, whose scope was the overlay alone. #266 shows the card
         // measures exactly what the overlay measured before that fix - 43.8 %
         // of pairs, the worst at 1.00:1 - so the scope was wrong, not the
-        // assertion. What it asserts now: a ground at GlassDefaults.Floor and
+        // assertion. What it asserts now: a ground at GlassDefaults.LegibleFloor and
         // a tint in the same wallpaper-side scheme the text takes.
-        assertGroundAndTintInOnGlass(survey(overlay = false), GlassDefaults.Floor)
+        assertGroundAndTintInOnGlass(survey(overlay = false), GlassDefaults.LegibleFloor)
     }
 
     @Test
@@ -218,12 +218,12 @@ class GlassOverlayFloorTest {
         // REVERSED, under the name "an overlay with a backdrop keeps its
         // glass". It asserted no ground there, because a ground would hide
         // the wallpaper the menu paints under itself. It does not: at
-        // GlassDefaults.Floor one part in twelve of the blurred backdrop
+        // GlassDefaults.LegibleFloor one part in twelve of the blurred backdrop
         // still reaches the surface, and the blur, rim and specular are what
         // the look rests on - see-through never carried it.
         assertGroundAndTintInOnGlass(
             survey(overlay = true, backdrop = RenderedBackdrop(BackdropKey("0", 100, 100, 3), ImageBitmap(8, 8))),
-            GlassDefaults.Floor,
+            GlassDefaults.LegibleFloor,
         )
     }
 
@@ -235,7 +235,9 @@ class GlassOverlayFloorTest {
         // turns the most visible glass in the launcher into a tile.
         val schemes = cases.first().schemes
         composeRule.setContent {
-            CompositionLocalProvider(LocalLauncherColorSchemes provides schemes) {
+            // The legible floor, configured: these pin the mechanism, and the
+            // shipped default has no ground at all.
+            CompositionLocalProvider(LocalLauncherColorSchemes provides schemes, LocalGlassStyle provides style(Contrast.Medium)) {
                 MaterialTheme(colorScheme = schemes.theme) {
                     Column {
                         GlassSurface(Modifier.size(4.dp).testTag("chip"), carriesText = false) {}
@@ -250,7 +252,7 @@ class GlassOverlayFloorTest {
         // Control: the same surface that does carry text still gets one, so
         // this is about the content and not about surfaces in general.
         assertEquals(
-            GlassDefaults.Floor,
+            GlassDefaults.LegibleFloor,
             infoOf(hasTestTag("card")).layers.floor!!.alpha,
             1f / 255f,
         )
@@ -260,7 +262,9 @@ class GlassOverlayFloorTest {
     fun `the overlays ask for an opaque ground, a card for the configured one`() {
         val schemes = cases.first().schemes
         composeRule.setContent {
-            CompositionLocalProvider(LocalLauncherColorSchemes provides schemes) {
+            // The legible floor, configured: these pin the mechanism, and the
+            // shipped default has no ground at all.
+            CompositionLocalProvider(LocalLauncherColorSchemes provides schemes, LocalGlassStyle provides style(Contrast.Medium)) {
                 MaterialTheme(colorScheme = schemes.theme) {
                     Column {
                         GlassMenuGroup(Modifier.testTag("menu")) {}
@@ -285,7 +289,7 @@ class GlassOverlayFloorTest {
         assertEquals("menu", 1f, infoOf(hasTestTag("menu")).layers.floor!!.alpha, step)
         assertEquals("sheet", 1f, infoOf(hasAnyDescendant(hasTestTag("sheet"))).layers.floor!!.alpha, step)
         assertEquals("popup", 1f, infoOf(hasTestTag("popup")).layers.floor!!.alpha, step)
-        assertEquals("card", GlassDefaults.Floor, infoOf(hasTestTag("card")).layers.floor!!.alpha, step)
+        assertEquals("card", GlassDefaults.LegibleFloor, infoOf(hasTestTag("card")).layers.floor!!.alpha, step)
     }
 
     private companion object {

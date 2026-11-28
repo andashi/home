@@ -117,11 +117,14 @@ class SearchBarRestingColorTest {
         val wrong = cases.mapNotNull { case ->
             // Dark content means the light scheme: light ground, dark text.
             val scheme = if (case.darkColors) light else dark
-            val floor = composeRule.onNodeWithTag(case.tag).fetchSemanticsNode()
-                .config[GlassSurfaceKey].layers.floor
+            // The glass's colour is read from its tint, which every surface
+            // paints; the ground under it exists only where one is configured.
+            val layers = composeRule.onNodeWithTag(case.tag).fetchSemanticsNode()
+                .config[GlassSurfaceKey].layers
             val problems = buildList {
                 if (handed[case] != scheme.onSurface) add("text ${handed[case]}, expected ${scheme.onSurface}")
-                if (floor?.copy(alpha = 1f) != scheme.surface) add("ground $floor, expected ${scheme.surface}")
+                if (layers.tint.copy(alpha = 1f) != scheme.surface) add("glass ${layers.tint}, expected ${scheme.surface}")
+                layers.floor?.let { if (it.copy(alpha = 1f) != scheme.surface) add("ground $it, expected ${scheme.surface}") }
             }
             if (problems.isEmpty()) null else "$case: ${problems.joinToString("; ")}"
         }

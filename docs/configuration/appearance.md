@@ -18,7 +18,7 @@ through it, not by being drawn around.
 {
   "schemaVersion": 2,
   "appearance": {
-    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "floor": 0.76, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
+    "glass": { "blur": 24, "tint": 0.22, "radius": 28, "floor": 0, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
   }
 }
 ```
@@ -29,9 +29,9 @@ device has.
 | Key | What it does | Accepted | Default |
 |---|---|---|---|
 | `appearance.glass.blur` | How soft the wallpaper behind glass is, in dp. `0` is tint only | 0–64 | 24 |
-| `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.12 |
+| `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.22 |
 | `appearance.glass.radius` | Corner radius of cards, the dock and the search bar while open, in dp | 0–64 | 28 |
-| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone | 0–1 | 0.76 |
+| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone: see-through, legible on the wallpaper it was chosen for, not on every wallpaper. `0.76` is legible over any wallpaper (the measured minimum) | 0–1 | 0 |
 | `appearance.glass.contrast` | `low`, `medium` or `high`. Scales blur and tint; `high` adds a dark scrim behind text and glyphs | enum | `medium` |
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
 | `appearance.glass.scheme` | Which of the launcher's two colour schemes glass is painted in, ground and text together. `wallpaper` picks by the wallpaper's brightness; `light` and `dark` pin a look. Text with no glass under it (app labels, transparent widgets) keeps following the wallpaper | enum `wallpaper` / `light` / `dark` | `wallpaper` |

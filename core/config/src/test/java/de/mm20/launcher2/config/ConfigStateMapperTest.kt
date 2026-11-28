@@ -239,8 +239,11 @@ class ConfigStateMapperTest {
     @Test
     fun `the glass defaults are the documented ones`() {
         assertEquals(24f, GlassDefaults.Blur)
-        // Lowered from 0.35 when the frosted look became liquid (#82).
-        assertEquals(0.12f, GlassDefaults.Tint)
+        // 0.35 before #82, 0.12 until the see-through default (2026-11-28).
+        assertEquals(0.22f, GlassDefaults.Tint)
+        // No ground by default; the measured legible value stays named.
+        assertEquals(0f, GlassDefaults.Floor)
+        assertEquals(0.76f, GlassDefaults.LegibleFloor)
         assertEquals(true, GlassDefaults.WallpaperBlur)
         // Search is an overlay: blurred by default even when home is sharp (#91).
         assertEquals(true, GlassDefaults.SearchWallpaperBlur)

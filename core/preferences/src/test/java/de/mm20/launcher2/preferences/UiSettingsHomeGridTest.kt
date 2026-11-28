@@ -67,7 +67,7 @@ class UiSettingsHomeGridTest {
     @Test
     fun `glass values are exposed with the defaults on fresh settings`() = runTest {
         assertEquals(
-            GlassSettings(24f, 0.12f, 28f, GlassDefaults.Floor, GlassContrast.Medium, wallpaperBlur = true),
+            GlassSettings(24f, GlassDefaults.Tint, 28f, GlassDefaults.Floor, GlassContrast.Medium, wallpaperBlur = true),
             settings(LauncherSettingsData()).glass.first(),
         )
     }

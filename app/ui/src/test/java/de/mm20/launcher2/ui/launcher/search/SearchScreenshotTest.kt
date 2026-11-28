@@ -101,7 +101,7 @@ class SearchScreenshotTest {
         val context = LocalContext.current
         val window = LocalWindowInfo.current.containerSize
         val density = LocalDensity.current.density
-        val inputs = GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, contrast)
+        val inputs = GlassInputs(24f, GlassDefaults.Tint, 28f, GlassDefaults.Floor, contrast)
         val backdrop = remember(window) {
             val blurPx = BackdropGeometry.key(
                 BackdropImage("", "mauritius"), WindowInputs(window.width, window.height, density), inputs,
