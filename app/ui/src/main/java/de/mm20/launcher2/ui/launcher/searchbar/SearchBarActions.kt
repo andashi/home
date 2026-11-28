@@ -54,7 +54,11 @@ fun ColumnScope.SearchBarActions(
                 .semantics { testTagsAsResourceId = true }
                 .testTag("search-actions")
                 .consumeAllScrolling()
-                .height(48.dp)
+                // 48 for the chip's touch target plus the 8 below it. The row
+                // was 48 in total, which left 40 and fitted a chip only
+                // because the chip was as small as it looked; a target the
+                // size of a finger does not fit in what a 32 dp pill needed.
+                .height(56.dp)
                 .padding(bottom = if (reverse) 0.dp else 8.dp, top = if (reverse) 8.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
             // The item brings 4 dp of its own, so the row supplies the rest (#edges).
@@ -65,7 +69,9 @@ fun ColumnScope.SearchBarActions(
         ) {
             items(actions) {
                 GlassChip(
-                    modifier = Modifier.padding(4.dp),
+                    // Horizontal only: vertical padding here would be taken
+                    // out of the touch target the row now makes room for.
+                    modifier = Modifier.padding(horizontal = 4.dp),
                     // The best match: Enter starts it. A highlight, not a selection.
                     highlighted = it == highlightedAction,
                     onClick = {

@@ -37,7 +37,7 @@ import de.mm20.launcher2.glass.GlassInputs
 import de.mm20.launcher2.glass.GlassLook
 import de.mm20.launcher2.glass.GlassStyle
 import de.mm20.launcher2.glass.ResolvedGlass
-import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
+import de.mm20.launcher2.ui.locals.glassPrefersDarkContent
 import de.mm20.launcher2.ui.theme.LocalLauncherColorSchemes
 
 /**
@@ -50,7 +50,7 @@ val LocalGlassStyle = compositionLocalOf { DefaultStyle }
 
 /** `appearance.glass` at its defaults (ADR 0002, "Glass"). */
 internal val DefaultStyle = GlassStyle.resolve(
-    GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, Contrast.Medium)
+    GlassInputs(GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor, Contrast.Medium)
 )
 
 /** What a glass surface drew, for tests: the tint alpha, the corner radius, the scrim, pill or card. */
@@ -78,31 +78,76 @@ data class GlassSurfaceInfo(
 data class GlassLayers(val floor: Color?, val tint: Color)
 
 /**
- * The layers of a surface: the [theme]'s surface as tint over the backdrop,
- * which is what glass is wherever there is a backdrop to show.
+ * The layers of a surface: a ground in the [onGlass] scheme, then its tint in
+ * that same scheme, over whatever lies beneath.
  *
- * An [overlay] without a backdrop lies over the launcher's own content, and
- * its tint alone let that content read through its text: 43.8 % of
- * text/background pairs met 4.5:1 over the launcher's real schemes (#249,
- * GlassOverlayFloorTest). It gets an opaque floor in the [onGlass] scheme -
- * the one its text already takes (#242) - and its tint in that same scheme,
- * so text and background are one scheme's pair: 100 %. Both come from
- * [onGlass] here rather than from a caller, because the theme's surface as
- * tint over that floor fails in the direction nobody tries on their own
- * device (dark theme, light wallpaper, high contrast: 3.8:1).
+ * Every layer comes from [onGlass] - the scheme the surface's text already
+ * takes (#242) - so text and background are one scheme's pair whatever is
+ * behind them. #249 established this for an [overlay] without a backdrop,
+ * where the launcher's own content read through the tint: 43.8 % of
+ * text/background pairs met 4.5:1, and an opaque ground in [onGlass] took it
+ * to 100 %. It fixed one branch of this decision. The other branch - a card
+ * over the wallpaper, and every search surface over the blurred backdrop -
+ * kept the tint alone, and measures exactly what the overlay measured before
+ * that fix: **43.8 %, the worst of them 1.00:1**, text in the colour of its
+ * own background. One platform bit chooses the scheme for the whole image, so
+ * a two-tone wallpaper is wrong on one of its halves by construction (#266).
+ *
+ * So the ground is painted everywhere, and [floorAlpha] says how much of what
+ * lies beneath may reach the text: at most `1 - floorAlpha` of it. An overlay
+ * with nothing drawn under it keeps a fully opaque ground - there is no
+ * backdrop to preserve, and the launcher's own content behind it is noise,
+ * not depth.
+ *
+ * The look does not rest on see-through and never did: the 24 dp blur, the
+ * rim and the specular carry it, and `1 - floorAlpha` of the blurred
+ * wallpaper still reaches the surface.
  */
 internal fun glassLayers(
-    theme: ColorScheme,
     onGlass: ColorScheme,
     tintAlpha: Float,
+    floorAlpha: Float,
     overlay: Boolean,
     backdrop: Boolean,
-): GlassLayers =
-    if (overlay && !backdrop) {
-        GlassLayers(floor = onGlass.surface, tint = onGlass.surface.copy(alpha = tintAlpha))
-    } else {
-        GlassLayers(floor = null, tint = theme.surface.copy(alpha = tintAlpha))
+    carriesText: Boolean,
+    /**
+     * Whether this surface is a stronger one - a selected filter, the best
+     * match, an icon chip. It used to mean nothing but a higher tint alpha,
+     * which stopped being visible the moment a ground went under it: the
+     * tint and the ground were the same colour, so raising the tint from
+     * 0.12 to 0.32 over an opaque ground of that colour changed no pixel.
+     * A selected chip and an unselected one measured **byte-identical**, and
+     * only the check told them apart - while GlassChipTest went on passing,
+     * because it asserts the tint this surface reports rather than what it
+     * paints.
+     *
+     * So a stronger surface takes a different ground, not a stronger one.
+     */
+    boosted: Boolean,
+): GlassLayers {
+    // The ground exists so text does not have to be read against a photograph.
+    // A surface with no text of its own has nothing to protect and pays the
+    // whole cost - an app icon's chip is the most visible glass in the
+    // launcher, and a ground turns it from glass into a tile.
+    val alpha = when {
+        overlay && !backdrop -> 1f
+        !carriesText -> 0f
+        else -> floorAlpha
     }
+    // A stronger surface is a different colour, not more of the same one.
+    // surfaceVariant is the scheme's own answer to "this belongs with the
+    // surface but is not it", and onSurface is specified against both, so
+    // the text keeps its pair either way.
+    val base = if (boosted) onGlass.surfaceVariant else onGlass.surface
+    return GlassLayers(
+        // At 0 there is no ground at all, which is the behaviour before #266
+        // and what `appearance.glass.floor: 0` asks for. Null rather than a
+        // transparent rect, so nothing is drawn and the tests can tell the
+        // two states apart.
+        floor = base.copy(alpha = alpha).takeIf { alpha > 0f },
+        tint = base.copy(alpha = tintAlpha),
+    )
+}
 
 /**
  * An edge where a surface continues into the next segment of the same card
@@ -141,6 +186,16 @@ fun GlassSurface(
      * opaque floor, so its text reads whatever lies under it (#249).
      */
     overlay: Boolean = false,
+    /**
+     * Whether anything on this surface is read. False only where the content
+     * is a picture: an app icon's chip holds a bitmap and its label sits
+     * outside it, so the ground that keeps text off the wallpaper (#266) buys
+     * nothing there and costs the look the glass exists for.
+     *
+     * It is phrased as the fact rather than as "no ground", so that whoever
+     * puts a word on such a surface meets a flag that has become untrue.
+     */
+    carriesText: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val style = LocalGlassStyle.current
@@ -151,14 +206,16 @@ fun GlassSurface(
     // through it, the rule the home grid and the resting search bar already
     // follow. The theme's scheme was illegible whenever theme and wallpaper
     // disagreed in brightness: 1.02 to 1.51:1 in search (#242).
-    val onGlass = schemes?.let { if (LocalPreferDarkContentOverWallpaper.current) it.light else it.dark }
+    val onGlass = schemes?.let { if (glassPrefersDarkContent) it.light else it.dark }
         ?: MaterialTheme.colorScheme
     val layers = glassLayers(
-        theme = schemes?.theme ?: MaterialTheme.colorScheme,
         onGlass = onGlass,
         tintAlpha = tintAlpha,
+        floorAlpha = style.floor,
         overlay = overlay,
         backdrop = LocalGlassBackdrop.current != null,
+        carriesText = carriesText,
+        boosted = tintBoost > 0f,
     )
     // The lens follows the real outline: the glass radius, the pill, or a
     // custom shape's own radius; only the icon chip's squircle - and a
@@ -171,7 +228,7 @@ fun GlassSurface(
         else -> style.radiusDp.dp
     }
     val info = GlassSurfaceInfo(
-        tintAlpha, style.radiusDp, style.scrimAlpha, pill, lens = true, rim = true, openEdges = openEdges,
+        tintAlpha, style.radiusDp, style.scrimAlpha, pill, lens = true, rim = false, openEdges = openEdges,
         lensRadiusDp = lensCorner?.value, layers = layers,
     )
     Box(
@@ -192,7 +249,11 @@ fun GlassSurface(
                 // The top-edge specular: a short fade from white to nothing,
                 // only on the card's real top edge.
                 if (GlassEdge.Top in openEdges) return@drawBehind
-                val height = minOf(size.height, SpecularHeight.toPx())
+                // Capped against the surface as well as in dp. 24 dp is a
+                // sliver on a card and three quarters of a 32 dp chip, where
+                // it stopped reading as a lit edge and became a gradient
+                // painted over the whole pill.
+                val height = minOf(size.height * SpecularMaxFraction, SpecularHeight.toPx())
                 drawRect(
                     brush = Brush.verticalGradient(
                         0f to Color.White.copy(alpha = SpecularAlpha),
@@ -203,28 +264,19 @@ fun GlassSurface(
                     size = Size(size.width, height),
                 )
             }
-            // The rim: light from the top-left, a weaker reflection at the
-            // bottom-right, faint along the sides (#82); not along a seam.
-            // A closed card or pill keeps Modifier.border (#82); a segment
-            // strokes around its seams (#91), a squircle chip is stroked (#122).
-            .then(
-                when (glassRimKind(outline, openEdges)) {
-                    GlassRimKind.Border -> Modifier.glassRim(outline)
-                    // Built once per size: a generic outline is a new Path
-                    // per call, and a new Path per frame is a new mask.
-                    // Remembered, so a segment's freshly built edge set does
-                    // not throw the cache away on every recomposition.
-                    GlassRimKind.Stroke -> remember(outline, openEdges) {
-                        Modifier.drawWithCache {
-                            val rim = glassRimStroke(outline, openEdges, size, layoutDirection, this)
-                            onDrawWithContent {
-                                drawContent()
-                                drawGlassRim(rim)
-                            }
-                        }
-                    }
-                }
-            ),
+            // No rim. #82 drew one all the way round - white from 8 % along
+            // the sides to 55 % at the top-left, as a sweep gradient - to
+            // suggest a lit edge. On a card it reads as light; on a 32 dp
+            // chip the same stroke is a ring with a visible gradient in it,
+            // and the launcher is mostly chips. An outline is also not what
+            // this material is: glass is told from its surroundings by what
+            // shows through it and by the light that catches its top edge,
+            // not by being drawn around.
+            //
+            // The specular stays, and it is now the whole of the edge light.
+            // Kept as one removal rather than a per-surface exception, so
+            // there is one look to reason about (ADR 0004).
+            ,
         propagateMinConstraints = true,
     ) {
         MaterialTheme(
@@ -241,6 +293,13 @@ fun GlassSurface(
 }
 
 private val SpecularHeight = 24.dp
+
+/**
+ * The most of a surface's height the specular may cover. Light catches an
+ * edge; past about a quarter it stops being an edge and becomes a wash, which
+ * is what a 24 dp fade did to a 32 dp chip.
+ */
+private const val SpecularMaxFraction = 0.25f
 private const val SpecularAlpha = 0.18f
 internal val RimBrush = Brush.sweepGradient(
     colorStops = GlassLook.RimStops.map { (at, alpha) -> at to Color.White.copy(alpha = alpha) }.toTypedArray(),

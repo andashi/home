@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.glass
 
+import de.mm20.launcher2.config.GlassDefaults
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,7 @@ class GlassPopupSequenceTest {
         override suspend fun refresh() = Unit
     }
 
-    private val glass = MutableStateFlow(GlassInputs(24f, 0f, 28f, Contrast.Medium))
+    private val glass = MutableStateFlow(GlassInputs(24f, 0f, 28f, GlassDefaults.Floor, Contrast.Medium))
 
     private val controller = GlassBackdropController(
         source,

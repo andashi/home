@@ -414,4 +414,5 @@
     <string name="grid_resize_taller">Magasabb</string>
     <string name="grid_resize_handle">Átméretezés</string>
     <string name="grid_locked">A kezdőképernyő elrendezését a konfigurációja zárolja</string>
+    <string name="search_no_results">Semmi sem egyezik ezen az eszközön ezzel: „%1$s”</string>
 </resources>

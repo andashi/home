@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.glass.BackdropKey
 import de.mm20.launcher2.glass.Contrast
 import de.mm20.launcher2.glass.GlassInputs
@@ -32,7 +33,7 @@ class GlassSurfaceTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun style(contrast: Contrast) = GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, contrast))
+    private fun style(contrast: Contrast) = GlassStyle.resolve(GlassInputs(24f, 0.35f, 28f, GlassDefaults.LegibleFloor, contrast))
 
     private fun show(contrast: Contrast = Contrast.Medium, pill: Boolean = false, backdrop: Boolean = false) {
         composeRule.setContent {
@@ -61,15 +62,18 @@ class GlassSurfaceTest {
         val info = info()
         assertEquals(
             GlassSurfaceInfo(
-                tint = 0.35f, radiusDp = 28f, scrimAlpha = 0f, pill = false, lens = true, rim = true,
+                tint = 0.35f, radiusDp = 28f, scrimAlpha = 0f, pill = false, lens = true, rim = false,
                 // A card is lensed with the glass radius.
                 lensRadiusDp = 28f,
                 layers = info.layers,
             ),
             info,
         )
-        // A card, not an overlay: its tint alone, no floor (#249).
-        assertNull(info.layers.floor)
+        // REVERSED. This read assertNull: a card was its tint alone, because
+        // #249 gave the ground to overlays only. #266 measured that branch at
+        // 43.8 % of text/background pairs over 4.5:1, worst case 1.00:1, so a
+        // card paints its ground too. Only the alpha tells the two apart now.
+        assertEquals(GlassDefaults.LegibleFloor, info.layers.floor!!.alpha, 1f / 255f)
     }
 
     @Test
@@ -100,9 +104,15 @@ class GlassSurfaceTest {
     }
 
     @Test
-    fun `every surface has the rim and the lens, a pill too`() {
+    fun `every surface has the lens and no rim, a pill too`() {
+        // REVERSED on the rim, under the name "every surface has the rim and
+        // the lens, a pill too". #82 drew a sweep-gradient stroke all the way
+        // round to suggest a lit edge; on a card that reads as light, on a
+        // 32 dp chip it is a ring with a gradient in it, and this launcher is
+        // mostly chips. The lens is untouched and is the control here: the
+        // removal is of the outline, not of the material.
         show(pill = true)
-        assertEquals(true, info().rim)
+        assertEquals(false, info().rim)
         assertEquals(true, info().lens)
     }
 

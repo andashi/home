@@ -322,4 +322,5 @@
     <string name="grid_resize_taller">Højere</string>
     <string name="grid_resize_handle">Skift størrelse</string>
     <string name="grid_locked">Startskærmens layout er låst af sin konfiguration</string>
+    <string name="search_no_results">Intet på denne enhed matcher “%1$s”</string>
 </resources>

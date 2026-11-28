@@ -116,6 +116,9 @@ object ConfigParser {
             "blur" to KeyEffect.Applied,
             "tint" to KeyEffect.Applied,
             "radius" to KeyEffect.Applied,
+            // #266: the opaque ground under the tint.
+            "floor" to KeyEffect.Applied,
+            "scheme" to KeyEffect.Applied,
             "contrast" to KeyEffect.Applied,
             "wallpaperBlur" to KeyEffect.Applied,
             "searchWallpaperBlur" to KeyEffect.Applied,

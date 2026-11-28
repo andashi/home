@@ -3,6 +3,7 @@ package de.mm20.launcher2.config.service
 import android.app.WallpaperManager
 import android.content.Context
 import android.os.SystemClock
+import android.util.Log
 import de.mm20.launcher2.config.ConfigParser
 import de.mm20.launcher2.config.Diagnostic
 import de.mm20.launcher2.config.DiagnosticCode
@@ -19,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
+import java.io.Closeable
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -76,13 +78,57 @@ internal const val ReapplyCooldownMs = 60_000L
 /** What [WallpaperApplier] reports after a set: the per-target wallpaper ids. */
 data class WallpaperIds(val system: Int, val lock: Int)
 
+/**
+ * What could be established about the system's wallpaper file for a target.
+ *
+ * Three states rather than two, and that is the whole of #267. The question
+ * used to answer a Boolean, so a null descriptor, a refusal and any other
+ * exception all became `false` - and `false` is the answer that re-applies
+ * the wallpaper, a privileged write. On the device the question failed every
+ * time while the wallpaper was plainly on screen, so the launcher re-set it
+ * at every process start. It could not correct itself either: the call that
+ * fails is the same call that would say to stop.
+ *
+ * [Unknown] is not a synonym for [NotRendered], and both callers treat it as
+ * no answer. After an apply it reports nothing: on this launcher's platform
+ * the system's file is closed to it (Android 14+, READ_WALLPAPER_INTERNAL),
+ * so every check is Unknown, and a diagnostic there came with every set. In
+ * [WallpaperStore.ensureRendered] it writes nothing: a question nobody could
+ * answer must never be what drives a privileged operation.
+ */
+enum class RenderState {
+    /** The system holds a drawable file for this target. */
+    Rendered,
+
+    /** The system holds none - never asked, or the crop is still running. */
+    NotRendered,
+
+    /** The question could not be answered at all. */
+    Unknown,
+}
+
+/**
+ * One lookup of the system's wallpaper file, as a [RenderState].
+ *
+ * Split out of [AndroidWallpaperApplier] so the mapping can be tested without
+ * an Android `WallpaperManager`. Before #267 the swallow sat *below* the port,
+ * where no fake could reach it - a break no generator on this side could
+ * express, so nothing on this side could have caught it.
+ */
+internal inline fun renderStateOf(lookup: () -> Closeable?): RenderState = try {
+    lookup()?.use { RenderState.Rendered } ?: RenderState.NotRendered
+} catch (e: Exception) {
+    Log.w("MM20", "Could not read the system wallpaper file; not treating that as 'not drawn'", e)
+    RenderState.Unknown
+}
+
 /** Port over [WallpaperManager], fakeable in unit tests. */
 interface WallpaperApplier {
     fun currentIds(): WallpaperIds
     fun apply(file: File, target: WallpaperTarget): WallpaperIds
 
-    /** Whether the system has a drawable (cropped) wallpaper file for [target]. */
-    fun isRendered(target: WallpaperTarget): Boolean
+    /** What can be established about the system's wallpaper file for [target]. */
+    fun isRendered(target: WallpaperTarget): RenderState
 }
 
 class AndroidWallpaperApplier(context: Context) : WallpaperApplier {
@@ -105,15 +151,11 @@ class AndroidWallpaperApplier(context: Context) : WallpaperApplier {
         return currentIds()
     }
 
-    override fun isRendered(target: WallpaperTarget): Boolean {
+    override fun isRendered(target: WallpaperTarget): RenderState {
         // For "both" the lock wallpaper legitimately shares the system one and
         // has no file of its own, so the system file decides.
         val flag = if (target == WallpaperTarget.Lock) WallpaperManager.FLAG_LOCK else WallpaperManager.FLAG_SYSTEM
-        return try {
-            manager.getWallpaperFile(flag)?.use { true } ?: false
-        } catch (e: Exception) {
-            false
-        }
+        return renderStateOf { manager.getWallpaperFile(flag) }
     }
 }
 
@@ -296,7 +338,15 @@ class DefaultWallpaperStore(
                     lockId = ids.lock,
                 )
             )
-            return if (applier.isRendered(target)) {
+            // Only an answer reports pending. The set above ran with this
+            // profile in front and returned fresh ids; from there the crop is
+            // the system's. Unknown is not "not drawn": from Android 14 the
+            // system's wallpaper file is closed to a launcher without
+            // READ_WALLPAPER_INTERNAL, which this one does not ask for
+            // (appearance.md), so Unknown is what every set gets on its own
+            // platform - and a diagnostic on every set, promising a re-apply
+            // nothing would perform, is the false alarm #267 removed.
+            return if (applier.isRendered(target) != RenderState.NotRendered) {
                 emptyList()
             } else {
                 listOf(
@@ -323,7 +373,11 @@ class DefaultWallpaperStore(
             val applied = readApplied() ?: return@withLock false
             // A pending record was never handed to the system, so whatever is
             // rendered belongs to someone else and says nothing about us (#37).
-            if (!applied.pending && applier.isRendered(applied.target)) return@withLock false
+            // Only NotRendered - an answer, not the absence of one - may lead
+            // to the write below. Unknown stops here with Rendered (#267).
+            if (!applied.pending && applier.isRendered(applied.target) != RenderState.NotRendered) {
+                return@withLock false
+            }
             // isRendered says "no file yet", which covers both "never asked"
             // and "asked, still cropping" - WallpaperManagerService produces
             // the crop asynchronously, and on the emulator it took longer than

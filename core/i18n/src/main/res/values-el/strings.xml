@@ -208,4 +208,5 @@
     <string name="grid_resize_taller">Ψηλότερο</string>
     <string name="grid_resize_handle">Αλλαγή μεγέθους</string>
     <string name="grid_locked">Η διάταξη της αρχικής οθόνης είναι κλειδωμένη από τη διαμόρφωσή της</string>
+    <string name="search_no_results">Τίποτα σε αυτή τη συσκευή δεν ταιριάζει με «%1$s»</string>
 </resources>

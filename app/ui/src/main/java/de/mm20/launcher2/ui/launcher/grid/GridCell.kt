@@ -59,6 +59,7 @@ import de.mm20.launcher2.ui.launcher.glass.LocalGlassStyle
 import de.mm20.launcher2.ui.launcher.sheets.WidgetPickerSheet
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidgetHost
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
+import de.mm20.launcher2.ui.locals.glassPrefersDarkContent
 import de.mm20.launcher2.services.widgets.PickedWidget
 
 /**
@@ -376,7 +377,10 @@ internal fun AppWidgetCell(
     // With or without a background the widget sees the wallpaper: its card is
     // glass (#75), not the theme's opaque surface the old rule assumed, so the
     // theme was the wrong answer whenever theme and wallpaper disagreed (#242).
-    val lightBackground = LocalPreferDarkContentOverWallpaper.current
+    // A card with a background is glass and follows the glass scheme; a
+    // transparent one sits on the wallpaper and follows the wallpaper.
+    val lightBackground = if (item.config.background) glassPrefersDarkContent
+        else LocalPreferDarkContentOverWallpaper.current
     GridCard(transparent = !item.config.background) {
         key(item.id, appWidgetId) {
             AppWidgetHost(

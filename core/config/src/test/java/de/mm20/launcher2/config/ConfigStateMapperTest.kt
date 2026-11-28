@@ -31,6 +31,10 @@ class ConfigStateMapperTest {
             glassBlur = 16f,
             glassTint = 0.5f,
             glassRadius = 20f,
+            // Deliberately not GlassDefaults.Floor: a fixture that equals the
+            // default cannot tell "the mapper carried it" from "the mapper
+            // dropped it and the default filled in".
+            glassFloor = 0.6f,
             glassContrast = GlassContrast.High,
             glassWallpaperBlur = false,
             glassSearchWallpaperBlur = false,
@@ -60,7 +64,7 @@ class ConfigStateMapperTest {
             config.icons,
         )
         assertEquals(
-            GlassConfig(16f, 0.5f, 20f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
+            GlassConfig(16f, 0.5f, 20f, 0.6f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false, scheme = GlassScheme.Wallpaper),
             config.appearance?.glass,
         )
         assertEquals(false, config.home?.grid?.labels)
@@ -91,8 +95,8 @@ class ConfigStateMapperTest {
         // compare field by field without knowing them (#73).
         assertEquals(
             GlassConfig(
-                GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Contrast,
-                GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur,
+                GlassDefaults.Blur, GlassDefaults.Tint, GlassDefaults.Radius, GlassDefaults.Floor,
+                GlassDefaults.Contrast, GlassDefaults.WallpaperBlur, GlassDefaults.SearchWallpaperBlur, GlassDefaults.Scheme,
             ),
             config.appearance?.glass,
         )
@@ -235,8 +239,11 @@ class ConfigStateMapperTest {
     @Test
     fun `the glass defaults are the documented ones`() {
         assertEquals(24f, GlassDefaults.Blur)
-        // Lowered from 0.35 when the frosted look became liquid (#82).
-        assertEquals(0.12f, GlassDefaults.Tint)
+        // 0.35 before #82, 0.12 until the see-through default (2026-11-28).
+        assertEquals(0.22f, GlassDefaults.Tint)
+        // No ground by default; the measured legible value stays named.
+        assertEquals(0f, GlassDefaults.Floor)
+        assertEquals(0.76f, GlassDefaults.LegibleFloor)
         assertEquals(true, GlassDefaults.WallpaperBlur)
         // Search is an overlay: blurred by default even when home is sharp (#91).
         assertEquals(true, GlassDefaults.SearchWallpaperBlur)

@@ -1,0 +1,18 @@
+// Andashi - the grounded look. Glass with a ground under every surface that
+// carries text: legible over any wallpaper (all 209,952 measured
+// text/background pairs at 4.5:1 or better). Not the default; configure it
+// when text on the see-through default disappears into a wallpaper.
+// Keyboard: HeliBoard theme "Andashi".
+{
+  "schemaVersion": 2,
+  "appearance": {
+    "glass": {
+      "blur": 24,
+      "tint": 0.12,
+      "radius": 28,
+      "floor": 0.76,
+      "contrast": "medium",
+      "scheme": "wallpaper"
+    }
+  }
+}

@@ -62,9 +62,16 @@ What the epic shipped, in the order it is drawn:
      device, and needs no floor. Chrome over scrolling results - the active
      search bar, the keyboard filter bar - is neither and is not decided.
    - the 12 % scrim on `contrast: high`;
-   - a 1.25 dp rim as a sweep gradient, bright at the top-left, weaker at the
-     bottom-right, faint on every side;
-   - a 24 dp top-edge specular.
+   - ~~a 1.25 dp rim as a sweep gradient, bright at the top-left, weaker at
+     the bottom-right, faint on every side~~ **removed 2026-11-28.** It read
+     as a lit edge on a card and as a ring with a gradient in it on a 32 dp
+     chip, and this launcher is mostly chips. An outline is also not how this
+     material is told from its surroundings: what shows through it is, and
+     the light that catches its top edge. `GlassLook.RimStops` and the rim
+     modifiers stay for the record; nothing draws them.
+   - a top-edge specular, 24 dp but never more than a quarter of the
+     surface's height - flat at 24 dp it covered three quarters of a chip,
+     where it stopped being an edge and became a wash.
 4. **Icons** (#76). Inside the launcher's scaffold every icon is *Clear*: a
    glass chip on the squircle, tinted 0.08 stronger than cards. On it goes
    the white glyph (a monochrome layer, a Lawnicons entry, clocks, the

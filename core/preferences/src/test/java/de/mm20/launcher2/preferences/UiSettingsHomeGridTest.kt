@@ -3,6 +3,7 @@ package de.mm20.launcher2.preferences
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import de.mm20.launcher2.config.GlassContrast
+import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.preferences.ui.GlassSettings
 import de.mm20.launcher2.preferences.ui.UiSettings
 import kotlinx.coroutines.flow.first
@@ -66,7 +67,7 @@ class UiSettingsHomeGridTest {
     @Test
     fun `glass values are exposed with the defaults on fresh settings`() = runTest {
         assertEquals(
-            GlassSettings(24f, 0.12f, 28f, GlassContrast.Medium, wallpaperBlur = true),
+            GlassSettings(24f, GlassDefaults.Tint, 28f, GlassDefaults.Floor, GlassContrast.Medium, wallpaperBlur = true),
             settings(LauncherSettingsData()).glass.first(),
         )
     }
@@ -75,14 +76,15 @@ class UiSettingsHomeGridTest {
     fun `glass follows the settings a config reload wrote`() = runTest {
         val settings = settings(
             LauncherSettingsData(
-                glassBlur = 0f, glassTint = 0.6f, glassRadius = 12f, glassContrast = GlassContrast.High,
+                glassBlur = 0f, glassTint = 0.6f, glassRadius = 12f, glassFloor = 0.4f,
+                glassContrast = GlassContrast.High,
                 glassWallpaperBlur = false,
                 glassSearchWallpaperBlur = false,
             )
         )
 
         assertEquals(
-            GlassSettings(0f, 0.6f, 12f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
+            GlassSettings(0f, 0.6f, 12f, 0.4f, GlassContrast.High, wallpaperBlur = false, searchWallpaperBlur = false),
             settings.glass.first(),
         )
     }

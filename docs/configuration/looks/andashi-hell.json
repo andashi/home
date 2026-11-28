@@ -1,0 +1,19 @@
+// Andashi Hell - the default: no ground, a stronger tint, the wallpaper
+// shows through, as in the earlier releases. Measured on the synthwave
+// wallpaper at 7.4:1 to 13.5:1; over ALL colour schemes only 43.8 % of text
+// pairs clear 4.5:1 - chosen as the default with that price known; a
+// wallpaper that swallows text gets andashi.json.
+// Keyboard: HeliBoard theme "Andashi Hell".
+{
+  "schemaVersion": 2,
+  "appearance": {
+    "glass": {
+      "blur": 24,
+      "tint": 0.22,
+      "radius": 28,
+      "floor": 0,
+      "contrast": "medium",
+      "scheme": "wallpaper"
+    }
+  }
+}

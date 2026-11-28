@@ -1,17 +1,14 @@
 package de.mm20.launcher2.ui.launcher.search
 
-import de.mm20.launcher2.homegrid.SearchLayout
-import de.mm20.launcher2.homegrid.HomeGridGeometry
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,18 +31,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.mm20.launcher2.homegrid.HomeGridGeometry
+import de.mm20.launcher2.homegrid.SearchLayout
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.search.AppShortcut
 import de.mm20.launcher2.search.Application
 import de.mm20.launcher2.search.Contact
+import de.mm20.launcher2.ui.R
+import de.mm20.launcher2.ui.common.FavoritesRow
+import de.mm20.launcher2.ui.component.Banner
+import de.mm20.launcher2.ui.launcher.glass.GlassSurface
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
 import de.mm20.launcher2.ui.launcher.search.contacts.ContactResults
-import de.mm20.launcher2.ui.common.FavoritesRow
 import de.mm20.launcher2.ui.launcher.search.favorites.SearchFavorites
 import de.mm20.launcher2.ui.launcher.search.favorites.SearchFavoritesVM
 import de.mm20.launcher2.ui.launcher.search.filters.SearchFilters
@@ -53,10 +57,46 @@ import de.mm20.launcher2.ui.launcher.search.shortcut.ShortcutResults
 import de.mm20.launcher2.ui.launcher.sheets.HiddenItemsSheet
 import de.mm20.launcher2.ui.launcher.sheets.LocalBottomSheetManager
 import de.mm20.launcher2.ui.locals.LocalGridSettings
-import de.mm20.launcher2.ui.launcher.glass.GlassSurface
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.zip
+
+/**
+ * Whether something was typed and no provider had anything for it.
+ *
+ * Search used to emit nothing in that case, so the results area looked
+ * exactly as it does before anyone types and the two states could not be told
+ * apart - the blank screen left open whether the launcher had searched at all.
+ *
+ * The search actions are deliberately not among the arguments. The web search
+ * chip is built for every query whatever it says, so counting it would mean a
+ * query is never "not found".
+ *
+ * Every result category is named here rather than taken as a vararg, so the
+ * list is readable at a glance. **It is not enforced:** a category added
+ * elsewhere does not break this signature, and forgetting it here would say
+ * "nothing matches" over results that are on screen. A new category belongs in
+ * this list and in [nothingFoundOverEveryCategory]'s fixture on the same day.
+ */
+internal fun nothingFound(
+    /**
+     * Whether the lists hold the answer to the query on screen. A new query
+     * is published before its search delivers, and the lists then still hold
+     * the previous query's results - after a query that matched nothing,
+     * empty ones. Without this the banner named the new query as not found
+     * while its search was still running.
+     */
+    answered: Boolean,
+    searchEmpty: Boolean,
+    apps: Collection<*>,
+    workApps: Collection<*>,
+    privateApps: Collection<*>,
+    shortcuts: Collection<*>,
+    contacts: Collection<*>,
+    hidden: Collection<*>,
+): Boolean = answered && !searchEmpty &&
+    apps.isEmpty() && workApps.isEmpty() && privateApps.isEmpty() &&
+    shortcuts.isEmpty() && contacts.isEmpty() && hidden.isEmpty()
 
 @Composable
 fun SearchColumn(
@@ -147,14 +187,36 @@ fun SearchColumn(
         val layoutDirection = LocalLayoutDirection.current
         val insetStart = paddingValues.calculateStartPadding(layoutDirection)
         val insetEnd = paddingValues.calculateEndPadding(layoutDirection)
-        val layout = remember(viewModel.formFactor, homeGridColumns, maxWidth, insetStart, insetEnd) {
+        // Exactly what the results pane below would put on screen. The second
+        // pane exists to keep shortcuts and contacts off the apps' half of the
+        // hinge; with nothing to keep there, it only took the half away.
+        val otherResults = showFilters || (
+            !isSearchEmpty && (
+                appShortcuts.isNotEmpty() || contacts.isNotEmpty() ||
+                    missingShortcutsPermission || missingContactsPermission
+                )
+            )
+        val nothingFound = nothingFound(
+            answered = viewModel.answeredQuery.value == query,
+            searchEmpty = isSearchEmpty,
+            apps = apps,
+            workApps = workApps,
+            privateApps = privateApps,
+            shortcuts = appShortcuts,
+            contacts = contacts,
+            hidden = hiddenResults,
+        )
+        val layout = remember(
+            viewModel.formFactor, homeGridColumns, maxWidth, insetStart, insetEnd, otherResults,
+        ) {
             SearchLayout.from(
                 HomeGridGeometry.derive(
                     viewModel.formFactor,
                     homeGridColumns,
                     (maxWidth - insetStart - insetEnd).value,
                     maxHeight.value,
-                )
+                ),
+                otherResults = otherResults,
             )
         }
         val twoPane = layout is SearchLayout.TwoPane
@@ -265,6 +327,20 @@ fun SearchColumn(
                     selectedIndex = selectedAppIndex,
                     onSelect = { selectedAppIndex = it },
                 )
+            }
+            if (nothingFound) {
+                // Until now a query that matched nothing emitted nothing: the
+                // results area stayed as blank as it is before anyone types,
+                // and the two states were indistinguishable. Saying so costs
+                // one row and answers the question the blank screen raised -
+                // whether the launcher had searched at all.
+                item(key = "no-results") {
+                    Banner(
+                        modifier = Modifier.padding(16.dp),
+                        text = stringResource(R.string.search_no_results, query),
+                        icon = R.drawable.search_24px,
+                    )
+                }
             }
                         },
                         results = {

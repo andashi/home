@@ -103,6 +103,9 @@ class ConfigSchemaTest {
         val examples = buildList {
             add("ADR 0002" to fencedJsonAfter(RepoDocs.adr0002, "<!-- adr-0002-example -->"))
             add("complete-example.json" to RepoDocs.completeExample)
+            // The named looks an agent or a person applies as they are.
+            java.io.File(RepoDocs.root, "docs/configuration/looks").listFiles { f -> f.extension == "json" }!!
+                .sortedBy { it.name }.forEach { add("looks/${it.name}" to it.readText()) }
             RepoDocs.configurationPages.forEach { (name, page) ->
                 configExamples(page).forEachIndexed { i, example -> add("$name #${i + 1}" to example) }
             }

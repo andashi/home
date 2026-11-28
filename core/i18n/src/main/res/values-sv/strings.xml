@@ -111,4 +111,5 @@
     <string name="grid_resize_taller">Högre</string>
     <string name="grid_resize_handle">Ändra storlek</string>
     <string name="grid_locked">Startskärmens layout är låst av sin konfiguration</string>
+    <string name="search_no_results">Inget på den här enheten matchar ”%1$s”</string>
 </resources>

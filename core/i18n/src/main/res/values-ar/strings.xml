@@ -433,4 +433,5 @@
     <string name="grid_resize_taller">أطول</string>
     <string name="grid_resize_handle">تغيير الحجم</string>
     <string name="grid_locked">تخطيط الشاشة الرئيسية مقفل بواسطة إعداداته</string>
+    <string name="search_no_results">لا شيء على هذا الجهاز يطابق «%1$s»</string>
 </resources>

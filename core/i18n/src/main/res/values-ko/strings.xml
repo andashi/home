@@ -219,4 +219,5 @@
     <string name="grid_resize_taller">더 높게</string>
     <string name="grid_resize_handle">크기 조절</string>
     <string name="grid_locked">홈 화면 레이아웃이 구성에 의해 잠겨 있습니다</string>
+    <string name="search_no_results">이 기기에는 “%1$s”와(과) 일치하는 항목이 없습니다</string>
 </resources>

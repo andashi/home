@@ -327,4 +327,5 @@
     <string name="grid_resize_taller">بلندتر</string>
     <string name="grid_resize_handle">تغییر اندازه</string>
     <string name="grid_locked">چیدمان صفحهٔ اصلی توسط پیکربندی آن قفل شده است</string>
+    <string name="search_no_results">هیچ چیز در این دستگاه با «%1$s» مطابقت ندارد</string>
 </resources>

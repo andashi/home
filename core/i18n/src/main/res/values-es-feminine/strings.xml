@@ -14,4 +14,5 @@
     <string name="grid_resize_taller">Más alto</string>
     <string name="grid_resize_handle">Cambiar tamaño</string>
     <string name="grid_locked">El diseño de la pantalla de inicio está bloqueado por su configuración</string>
+    <string name="search_no_results">Nada en este dispositivo coincide con «%1$s»</string>
 </resources>

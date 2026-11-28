@@ -12,6 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.Closeable
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -23,13 +24,28 @@ class WallpaperStoreTest {
         var ids = WallpaperIds(system = 1, lock = 1)
         /** Simulates WallpaperManagerService: crops only while the profile is foreground. */
         var foreground = true
-        var rendered = false
+        /**
+         * What the system can say about its wallpaper file. A fake that could
+         * only say yes or no could not express the state #267 is about - the
+         * system refusing to answer - so it is the full [RenderState] here.
+         */
+        var renderState = RenderState.NotRendered
+        /**
+         * Whether the system's file can be read at all. False is this
+         * launcher's real platform: from Android 14 the file is closed to an
+         * app without READ_WALLPAPER_INTERNAL, so every question is Unknown.
+         */
+        var readable = true
         val applied = mutableListOf<Pair<File, WallpaperTarget>>()
         override fun currentIds() = ids
-        override fun isRendered(target: WallpaperTarget) = rendered
+        override fun isRendered(target: WallpaperTarget) = renderState
         override fun apply(file: File, target: WallpaperTarget): WallpaperIds {
             applied += file to target
-            rendered = foreground
+            renderState = when {
+                !readable -> RenderState.Unknown
+                foreground -> RenderState.Rendered
+                else -> RenderState.NotRendered
+            }
             ids = WallpaperIds(
                 system = if (target != WallpaperTarget.Lock) ids.system + 1 else ids.system,
                 lock = if (target != WallpaperTarget.Home) ids.lock + 1 else ids.lock,
@@ -95,6 +111,72 @@ class WallpaperStoreTest {
 
         assertEquals(false, store.ensureRendered())
         assertEquals(2, applier.applied.size)
+    }
+
+    @Test
+    fun `a wallpaper the system cannot be asked about is not re-applied`() = runTest {
+        // #267. Every failure of "is it drawn?" used to read as "not drawn",
+        // and "not drawn" is the answer that writes. On the device the
+        // question failed every time while the wallpaper was plainly on
+        // screen, so the launcher re-set it at every process start - a
+        // privileged write nobody asked for, by a check that could not
+        // correct itself, because the call that fails is the call that would
+        // say to stop.
+        store.apply("home.jpg", WallpaperTarget.Both)
+        val writes = applier.applied.size
+        applier.renderState = RenderState.Unknown
+
+        assertEquals(false, store.ensureRendered())
+        assertEquals("nothing may be written on an answer nobody gave", writes, applier.applied.size)
+    }
+
+    @Test
+    fun `a set nobody can check afterwards reports nothing`() = runTest {
+        // On the launcher's own platform every check after a set is Unknown,
+        // so a diagnostic there would come with every set - "stored but not
+        // yet rendered" for a wallpaper on screen, the false alarm #267 was
+        // filed about. Pending is reported on an answer only.
+        applier.readable = false
+
+        assertEquals(emptyList<String>(), store.apply("home.jpg", WallpaperTarget.Both).map { it.code })
+    }
+
+    @Test
+    fun `a set the system says it did not draw is reported pending`() = runTest {
+        // Control for the one above: NotRendered after a foreground set is an
+        // answer, and it is still reported. Without this, "never reports"
+        // would pass the test above as well as the rule does.
+        val undrawn = object : WallpaperApplier by applier {
+            override fun apply(file: File, target: WallpaperTarget) =
+                applier.apply(file, target).also { applier.renderState = RenderState.NotRendered }
+        }
+        val s = DefaultWallpaperStore(context, undrawn, visible) { elapsed }
+
+        assertEquals(listOf("wallpaper-pending-foreground"), s.apply("home.jpg", WallpaperTarget.Both).map { it.code })
+    }
+
+    @Test
+    fun `a wallpaper the system says is gone is re-applied, as before`() = runTest {
+        // The control that keeps the one above honest: NotRendered is an
+        // answer, not the absence of one, and it still does what it always
+        // did. Without it, "never re-applies" would pass the test above just
+        // as well as the fix does.
+        store.apply("home.jpg", WallpaperTarget.Both)
+        val writes = applier.applied.size
+        applier.renderState = RenderState.NotRendered
+
+        assertEquals(true, store.ensureRendered())
+        assertEquals(writes + 1, applier.applied.size)
+    }
+
+    @Test
+    fun `a descriptor is rendered, nothing is not rendered, a refusal is neither`() {
+        // The mapping itself. Before #267 this sat below the port, inside
+        // AndroidWallpaperApplier, where no fake in this module could reach
+        // it - so no test here could have expressed the break at all.
+        assertEquals(RenderState.Rendered, renderStateOf { Closeable {} })
+        assertEquals(RenderState.NotRendered, renderStateOf { null })
+        assertEquals(RenderState.Unknown, renderStateOf { throw SecurityException("denied") })
     }
 
     @Test
@@ -309,7 +391,7 @@ class WallpaperStoreTest {
     fun `a deferred wallpaper is set even though something else is rendered`() = runTest {
         visible.onPaused()
         store.apply("home.jpg", WallpaperTarget.Both)
-        applier.rendered = true // the wallpaper that was there before
+        applier.renderState = RenderState.Rendered // the wallpaper that was there before
 
         visible.onResumed()
 

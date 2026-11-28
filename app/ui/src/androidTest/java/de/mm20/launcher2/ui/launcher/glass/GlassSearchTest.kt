@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.glass
 
+import de.mm20.launcher2.config.GlassDefaults
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
@@ -61,7 +62,7 @@ class GlassSearchTest {
     /** The backdrop: blue on the left half, green on the right. */
     private fun controller(home: Boolean, search: Boolean) = GlassBackdropController(
         source,
-        MutableStateFlow(GlassInputs(24f, 0.12f, 28f, Contrast.Medium)),
+        MutableStateFlow(GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, Contrast.Medium)),
         CoroutineScope(Dispatchers.Main.immediate),
         wallpaperBlur = MutableStateFlow(home),
         searchWallpaperBlur = MutableStateFlow(search),
@@ -135,7 +136,7 @@ class GlassSearchTest {
     fun aGlassSurfaceInAMovedPopupFollowsTheWindow() {
         val controller = GlassBackdropController(
             source,
-            MutableStateFlow(GlassInputs(24f, 0f, 28f, Contrast.Medium)),
+            MutableStateFlow(GlassInputs(24f, 0f, 28f, GlassDefaults.Floor, Contrast.Medium)),
             CoroutineScope(Dispatchers.Main.immediate),
         ) { _, key ->
             val (w, h) = BackdropGeometry.backdropSize(key.windowWidthPx, key.windowHeightPx)
@@ -206,7 +207,7 @@ class GlassSearchTest {
     fun aGlassSurfaceInAPopupFollowsAMovedHostWindow() {
         val controller = GlassBackdropController(
             source,
-            MutableStateFlow(GlassInputs(24f, 0f, 28f, Contrast.Medium)),
+            MutableStateFlow(GlassInputs(24f, 0f, 28f, GlassDefaults.Floor, Contrast.Medium)),
             CoroutineScope(Dispatchers.Main.immediate),
         ) { _, key ->
             val (w, h) = BackdropGeometry.backdropSize(key.windowWidthPx, key.windowHeightPx)
@@ -300,7 +301,7 @@ class GlassSearchTest {
         fun eventLog() = synchronized(events) { events.toList() }.joinToString("\n")
         val controller = GlassBackdropController(
             source,
-            MutableStateFlow(GlassInputs(24f, 0f, 28f, Contrast.Medium)),
+            MutableStateFlow(GlassInputs(24f, 0f, 28f, GlassDefaults.Floor, Contrast.Medium)),
             CoroutineScope(Dispatchers.Main.immediate),
         ) { _, key ->
             event("backdrop for window ${key.windowWidthPx}x${key.windowHeightPx}")

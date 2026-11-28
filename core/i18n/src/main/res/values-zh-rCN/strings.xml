@@ -408,4 +408,5 @@
     <string name="grid_resize_taller">变高</string>
     <string name="grid_resize_handle">调整大小</string>
     <string name="grid_locked">主屏幕布局已被其配置锁定</string>
+    <string name="search_no_results">此设备上没有与“%1$s”匹配的内容</string>
 </resources>

@@ -250,4 +250,5 @@
     <string name="grid_resize_taller">Mai înalt</string>
     <string name="grid_resize_handle">Redimensionează</string>
     <string name="grid_locked">Aspectul ecranului de pornire este blocat de configurația sa</string>
+    <string name="search_no_results">Nimic de pe acest dispozitiv nu se potrivește cu „%1$s”</string>
 </resources>

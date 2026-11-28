@@ -6,18 +6,19 @@ wallpaper and the theme. Design background: [ADR 0004](../architecture/adr/0004-
 ## Glass
 
 Every card, the dock, the search pill and every icon chip is a glass surface:
-the blurred wallpaper under it, bent at the edge like a lens, a tint of the
-zone's color, a light rim that is bright at the top-left, and a short
-specular at the top edge.
+the blurred wallpaper under it, bent at the edge like a lens, an opaque ground
+where text sits on it, a tint of the zone's color, and a short specular at the
+top edge. No outline: glass is told from its surroundings by what shows
+through it, not by being drawn around.
 
-<img alt="A glass surface, layer by layer: the blurred wallpaper backdrop, the tint, the edge lens, the rim light and the specular" src="img/glass-anatomy.svg" width="720">
+<img alt="A glass surface, layer by layer: the blurred wallpaper backdrop, the tint, the edge lens and the specular" src="img/glass-anatomy.svg" width="720">
 
 <!-- config -->
 ```json
 {
   "schemaVersion": 2,
   "appearance": {
-    "glass": { "blur": 24, "tint": 0.12, "radius": 28, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
+    "glass": { "blur": 24, "tint": 0.22, "radius": 28, "floor": 0, "contrast": "medium", "wallpaperBlur": true, "searchWallpaperBlur": true }
   }
 }
 ```
@@ -28,21 +29,31 @@ device has.
 | Key | What it does | Accepted | Default |
 |---|---|---|---|
 | `appearance.glass.blur` | How soft the wallpaper behind glass is, in dp. `0` is tint only | 0–64 | 24 |
-| `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.12 |
+| `appearance.glass.tint` | How much of the zone's surface color lies over the backdrop | 0–1 | 0.22 |
 | `appearance.glass.radius` | Corner radius of cards, the dock and the search bar while open, in dp | 0–64 | 28 |
+| `appearance.glass.floor` | The opaque ground under the tint, so the wallpaper decides at most `1 - floor` of what text is read against. `0` is the tint alone: see-through, legible on the wallpaper it was chosen for, not on every wallpaper. `0.76` is legible over any wallpaper (the measured minimum) | 0–1 | 0 |
 | `appearance.glass.contrast` | `low`, `medium` or `high`. Scales blur and tint; `high` adds a dark scrim behind text and glyphs | enum | `medium` |
 | `appearance.glass.wallpaperBlur` | The whole home background is the blurred wallpaper, not only what lies under glass | boolean | `true` |
+| `appearance.glass.scheme` | Which of the launcher's two colour schemes glass is painted in, ground and text together. `wallpaper` picks by the wallpaper's brightness; `light` and `dark` pin a look. Text with no glass under it (app labels, transparent widgets) keeps following the wallpaper | enum `wallpaper` / `light` / `dark` | `wallpaper` |
 | `appearance.glass.searchWallpaperBlur` | While search is open, the background behind it is the blurred wallpaper, whatever `wallpaperBlur` says | boolean | `true` |
 
 A value out of range is an `invalid-glass` error and the file is not applied.
-The glass needs a wallpaper the launcher manages (below). With a wallpaper set
-by hand the surfaces are tint only.
+The blurred backdrop needs a wallpaper the launcher manages (below); with a
+wallpaper set by hand there is none to blur, and a surface is its ground and
+tint. The ground is why text stays legible either way: before it, a surface
+was the tint alone and what the text was read against was whatever the
+wallpaper happened to be at that spot.
 
 ### Contrast
 
 `low` lowers the tint by 0.10 and the blur by a quarter. `high` raises the
 tint by 0.15 and the blur by a quarter, and puts a 12 % black scrim behind
 labels and glyphs.
+
+It does not scale `floor`. Contrast asks for more or less of the glass look;
+the ground is the bound under which text stops being legible at all, and
+lowering it at `low` would hand back exactly what it exists to prevent. Set
+`floor` yourself if you want a different one.
 
 <!-- config -->
 ```json
@@ -243,3 +254,18 @@ bars show light icons whatever `icons` says ([Dimming](#dimming)).
 `appearance.transparency` was the upstream transparency scheme. It is
 replaced by `appearance.glass`. A file that still has it gets an `inert-key`
 warning and nothing changes.
+
+## Looks
+
+Two named looks ship as files beside this page, each a complete
+`appearance.glass` section to apply as it is:
+
+- [`looks/andashi-hell.json`](looks/andashi-hell.json) - the default: no
+  ground, tint 0.22, the wallpaper shows through. Legible on the wallpaper it
+  was chosen on, not on every wallpaper.
+- [`looks/andashi.json`](looks/andashi.json) - the grounded look: a ground of
+  0.76 under every surface that carries text, legible over any wallpaper. The
+  one to configure when text on the default disappears into a wallpaper.
+
+Each names the HeliBoard theme that matches it; the keyboard is configured in
+HeliBoard, not here.

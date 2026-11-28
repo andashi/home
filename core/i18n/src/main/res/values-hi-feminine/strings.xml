@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">अधिक ऊँचा</string>
     <string name="grid_resize_handle">आकार बदलें</string>
     <string name="grid_locked">होम स्क्रीन का लेआउट उसके कॉन्फ़िगरेशन द्वारा लॉक है</string>
+    <string name="search_no_results">इस डिवाइस पर “%1$s” से कुछ भी मेल नहीं खाता</string>
 </resources>

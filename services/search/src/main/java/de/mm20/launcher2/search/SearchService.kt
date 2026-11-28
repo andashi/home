@@ -47,15 +47,34 @@ internal class SearchServiceImpl(
         initialResults: SearchResults?,
     ): Flow<SearchResults> = flow {
         supervisorScope {
-            val results = MutableStateFlow(
-                initialResults?.let {
+            // The categories this search covers, and which of them have
+            // answered for THIS query. The first emission is the previous
+            // query's results (initialResults), shown while the new ones come
+            // in, so an empty list means nothing until every category has
+            // answered (#269). Results and answers live in ONE state and move
+            // in one atomic update: kept apart, a category could publish
+            // "complete" between another's count and that other's results.
+            val covered = buildSet {
+                if (filters.apps) add(Category.Apps)
+                if (filters.shortcuts) add(Category.Shortcuts)
+                if (filters.contacts) add(Category.Contacts)
+            }
+            val state = MutableStateFlow(
+                (initialResults?.let {
                     it.copy(
                         apps = if (filters.apps) it.apps else null,
                         shortcuts = if (filters.shortcuts) it.shortcuts else null,
                         contacts = if (filters.contacts) it.contacts else null,
                     )
+                } ?: SearchResults()) to emptySet<Category>()
+            )
+            fun answered(category: Category?, apply: (SearchResults) -> SearchResults) =
+                state.update { (results, answered) ->
+                    apply(results) to (if (category != null) answered + category else answered)
                 }
-                    ?: SearchResults())
+            val results = state.map { (results, answered) ->
+                results.copy(complete = answered.containsAll(covered))
+            }
 
             val customAttrResults = customAttributesRepository.search(query)
                 .map { items ->
@@ -82,9 +101,9 @@ internal class SearchServiceImpl(
             launch {
                 searchActionService.search(query)
                     .collectLatest { r ->
-                        results.update {
-                            it.copy(searchActions = r)
-                        }
+                        // Not a category: search actions answer no question
+                        // about whether anything on the device matched.
+                        answered(null) { it.copy(searchActions = r) }
                     }
             }
             if (filters.apps) {
@@ -96,9 +115,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(apps = r)
-                            }
+                            answered(Category.Apps) { it.copy(apps = r) }
                         }
                 }
             }
@@ -111,9 +128,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(shortcuts = r)
-                            }
+                            answered(Category.Shortcuts) { it.copy(shortcuts = r) }
                         }
                 }
             }
@@ -126,9 +141,7 @@ internal class SearchServiceImpl(
                         }
                         .withCustomLabels(customAttributesRepository)
                         .collectLatest { r ->
-                            results.update {
-                                it.copy(contacts = r)
-                            }
+                            answered(Category.Contacts) { it.copy(contacts = r) }
                         }
                 }
             }
@@ -186,7 +199,16 @@ data class SearchResults(
     val shortcuts: List<AppShortcut>? = null,
     val contacts: List<Contact>? = null,
     val searchActions: List<SearchAction>? = null,
+    /**
+     * Every category this search covers has answered for its own query at
+     * least once. Until then the lists may still be the previous query's, so
+     * an empty list is not yet "nothing found".
+     */
+    val complete: Boolean = false,
 )
+
+/** The parts of a search that answer whether anything on the device matched. */
+private enum class Category { Apps, Shortcuts, Contacts }
 
 data class AllAppsResults(
     val standardProfileApps: List<Application>,

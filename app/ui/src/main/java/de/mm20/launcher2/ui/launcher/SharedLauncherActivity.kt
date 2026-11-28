@@ -78,6 +78,11 @@ import de.mm20.launcher2.ui.launcher.transitions.EnterHomeTransitionManager
 import de.mm20.launcher2.ui.launcher.transitions.LocalEnterHomeTransitionManager
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
+import kotlinx.coroutines.flow.map
+import de.mm20.launcher2.preferences.ui.UiSettings
+import de.mm20.launcher2.config.GlassScheme
+import de.mm20.launcher2.ui.locals.glassPrefersDarkContent
+import de.mm20.launcher2.ui.locals.LocalGlassPrefersDarkContent
 import de.mm20.launcher2.ui.locals.LocalSnackbarHostState
 import de.mm20.launcher2.ui.locals.LocalWallpaperColors
 import de.mm20.launcher2.ui.locals.LocalWindowSize
@@ -138,12 +143,20 @@ abstract class SharedLauncherActivity(
             val snackbarHostState = remember { SnackbarHostState() }
             val wallpaperColors by wallpaperColorsAsState()
             val dimBackground by viewModel.dimBackground.collectAsState()
+            val glassScheme by koinInject<UiSettings>().glass
+                .map { it.scheme }.collectAsState(GlassScheme.Wallpaper)
             CompositionLocalProvider(
                 LocalEnterHomeTransitionManager provides enterHomeTransitionManager,
                 LocalWindowSize provides windowSize,
                 LocalSnackbarHostState provides snackbarHostState,
                 LocalWallpaperColors provides wallpaperColors,
                 LocalPreferDarkContentOverWallpaper provides (!dimBackground && wallpaperColors.supportsDarkText),
+                // appearance.glass.scheme: a pinned look for glass only.
+                LocalGlassPrefersDarkContent provides when (glassScheme) {
+                    GlassScheme.Light -> true
+                    GlassScheme.Dark -> false
+                    GlassScheme.Wallpaper -> null
+                },
                 LocalBottomSheetManager provides bottomSheetManager,
             ) {
                 LauncherTheme {
@@ -183,7 +196,7 @@ abstract class SharedLauncherActivity(
                         }
 
                         val darkTheme = LocalDarkTheme.current
-                        val darkSearchBar = searchBarColor.hasDarkContent(LocalPreferDarkContentOverWallpaper.current)
+                        val darkSearchBar = searchBarColor.hasDarkContent(glassPrefersDarkContent)
 
                         /*LaunchedEffect(dimBackground && darkTheme) {
                             if (dimBackground && darkTheme) {

@@ -416,4 +416,5 @@
     <string name="grid_resize_taller">Höher</string>
     <string name="grid_resize_handle">Größe ändern</string>
     <string name="grid_locked">Das Layout des Startbildschirms ist durch die Konfiguration gesperrt</string>
+    <string name="search_no_results">Nichts auf diesem Gerät passt zu „%1$s“</string>
 </resources>

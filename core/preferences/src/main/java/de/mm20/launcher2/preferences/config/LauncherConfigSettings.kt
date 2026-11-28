@@ -189,9 +189,11 @@ internal class LauncherConfigSettingsImpl(
             glassBlur = data.glassBlur,
             glassTint = data.glassTint,
             glassRadius = data.glassRadius,
+            glassFloor = data.glassFloor,
             glassContrast = data.glassContrast,
             glassWallpaperBlur = data.glassWallpaperBlur,
             glassSearchWallpaperBlur = data.glassSearchWallpaperBlur,
+            glassScheme = data.glassScheme,
             themeMode = when (data.uiColorScheme) {
                 ColorScheme.Light -> ThemeMode.Light
                 ColorScheme.Dark -> ThemeMode.Dark
@@ -329,9 +331,11 @@ internal class LauncherConfigSettingsImpl(
                 glassBlur = mutation.blur ?: glassBlur,
                 glassTint = mutation.tint ?: glassTint,
                 glassRadius = mutation.radius ?: glassRadius,
+                glassFloor = mutation.floor ?: glassFloor,
                 glassContrast = mutation.contrast ?: glassContrast,
                 glassWallpaperBlur = mutation.wallpaperBlur ?: glassWallpaperBlur,
                 glassSearchWallpaperBlur = mutation.searchWallpaperBlur ?: glassSearchWallpaperBlur,
+                glassScheme = mutation.scheme ?: glassScheme,
             )
 
             is ConfigMutation.SetTheme -> copy(

@@ -1,5 +1,6 @@
 package de.mm20.launcher2.ui.launcher.glass
 
+import de.mm20.launcher2.config.GlassDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -108,7 +109,7 @@ class GlassWallpaperTest {
         }
         val controller = GlassBackdropController(
             source,
-            MutableStateFlow(GlassInputs(24f, 0.12f, 28f, Contrast.Medium)),
+            MutableStateFlow(GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, Contrast.Medium)),
             CoroutineScope(Dispatchers.Unconfined),
             render = { _, _ -> null },
             wallpaperBlur = home,
@@ -129,7 +130,7 @@ class GlassWallpaperTest {
         }
         val controller = GlassBackdropController(
             source,
-            MutableStateFlow(GlassInputs(24f, 0.12f, 28f, Contrast.Medium)),
+            MutableStateFlow(GlassInputs(24f, 0.12f, 28f, GlassDefaults.Floor, Contrast.Medium)),
             CoroutineScope(Dispatchers.Unconfined),
             render = { _, _ -> null },
             wallpaperBlur = setting,

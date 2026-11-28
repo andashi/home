@@ -12,4 +12,5 @@
     <string name="grid_resize_taller">Mais alto</string>
     <string name="grid_resize_handle">Redimensionar</string>
     <string name="grid_locked">O esquema do ecrã principal está bloqueado pela sua configuração</string>
+    <string name="search_no_results">Nada neste dispositivo corresponde a “%1$s”</string>
 </resources>

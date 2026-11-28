@@ -410,4 +410,5 @@
     <string name="grid_resize_taller">Mais alto</string>
     <string name="grid_resize_handle">Redimensionar</string>
     <string name="grid_locked">O layout da tela inicial está bloqueado pela configuração</string>
+    <string name="search_no_results">Nada neste dispositivo corresponde a “%1$s”</string>
 </resources>

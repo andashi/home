@@ -20,3 +20,4 @@ grid_resize_shorter
 grid_resize_taller
 grid_resize_handle
 grid_locked
+search_no_results

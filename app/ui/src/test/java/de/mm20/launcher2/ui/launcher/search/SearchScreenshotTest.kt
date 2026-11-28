@@ -1,20 +1,19 @@
 package de.mm20.launcher2.ui.launcher.search
 
-import de.mm20.launcher2.homegrid.SearchLayout
-import de.mm20.launcher2.homegrid.HomeGridGeometry
-import de.mm20.launcher2.homegrid.FormFactor
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.BoxWithConstraints
 import android.content.Context
 import android.os.Bundle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,17 +24,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.mm20.launcher2.config.GlassDefaults
 import de.mm20.launcher2.glass.BackdropGeometry
 import de.mm20.launcher2.glass.BackdropImage
 import de.mm20.launcher2.glass.Contrast
 import de.mm20.launcher2.glass.GlassInputs
 import de.mm20.launcher2.glass.GlassStyle
 import de.mm20.launcher2.glass.WindowInputs
+import de.mm20.launcher2.homegrid.FormFactor
+import de.mm20.launcher2.homegrid.HomeGridGeometry
+import de.mm20.launcher2.homegrid.SearchLayout
 import de.mm20.launcher2.icons.StaticLauncherIcon
 import de.mm20.launcher2.preferences.SearchBarStyle
 import de.mm20.launcher2.search.SavableSearchable
@@ -97,7 +101,7 @@ class SearchScreenshotTest {
         val context = LocalContext.current
         val window = LocalWindowInfo.current.containerSize
         val density = LocalDensity.current.density
-        val inputs = GlassInputs(24f, 0.12f, 28f, contrast)
+        val inputs = GlassInputs(24f, GlassDefaults.Tint, 28f, GlassDefaults.Floor, contrast)
         val backdrop = remember(window) {
             val blurPx = BackdropGeometry.key(
                 BackdropImage("", "mauritius"), WindowInputs(window.width, window.height, density), inputs,
@@ -134,12 +138,37 @@ class SearchScreenshotTest {
                                     GlassChip("Wikipedia", onClick = {})
                                 }
                             },
+                            // The trailing side, which had no golden at all:
+                            // every fixture passed this slot empty, so the
+                            // filter and close buttons - their glyphs, their
+                            // distance from the pill's curve, the colour the
+                            // glass hands them - were pinned by nothing. The
+                            // two production puts here while search is open.
+                            menu = {
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painterResource(R.drawable.filter_alt_24px),
+                                        contentDescription = null,
+                                    )
+                                }
+                                IconButton(onClick = {}) {
+                                    Icon(
+                                        painterResource(R.drawable.close_24px),
+                                        contentDescription = null,
+                                    )
+                                }
+                            },
                         )
                         // Laid out as production does (#91): the home grid's
                             // geometry for this window, one column or two panes.
                         BoxWithConstraints(Modifier.padding(top = 8.dp)) {
                             val layout = SearchLayout.from(
-                                HomeGridGeometry.derive(formFactor, 4, maxWidth.value, maxHeight.value)
+                                HomeGridGeometry.derive(formFactor, 4, maxWidth.value, maxHeight.value),
+                                // The fixture puts contacts in the second
+                                // pane below, so the fold's inner display
+                                // keeps both panes and the golden keeps
+                                // showing the seam.
+                                otherResults = true,
                             )
                             ProvideSearchGrid(layout) {
                             SearchPanes(

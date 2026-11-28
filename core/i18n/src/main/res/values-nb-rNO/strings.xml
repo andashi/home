@@ -317,4 +317,5 @@
     <string name="grid_resize_taller">Høyere</string>
     <string name="grid_resize_handle">Endre størrelse</string>
     <string name="grid_locked">Oppsettet for startskjermen er låst av konfigurasjonen</string>
+    <string name="search_no_results">Ingenting på denne enheten samsvarer med «%1$s»</string>
 </resources>
