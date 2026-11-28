@@ -262,8 +262,12 @@ class HomeGridFoldTest {
         composeRule.setContent {
             MaterialTheme {
                 BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+                    // There are results besides the apps - the case that splits
+                    // at the fold. With none, search takes the whole window;
+                    // SearchLayoutTest pins that side.
                     val current = SearchLayout.from(
-                        HomeGridGeometry.derive(FormFactor.Fold, 4, maxWidth.value, maxHeight.value)
+                        HomeGridGeometry.derive(FormFactor.Fold, 4, maxWidth.value, maxHeight.value),
+                        otherResults = true,
                     )
                     layout = current
                     // Centered, as SearchComponent places search.
